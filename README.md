@@ -75,6 +75,8 @@ License: MIT
 _Last updated: 2026-11-29_
 
 **Recent changes**
+- CI and publishing: `actions/checkout` and `actions/setup-node` pinned to commit SHAs (the version
+  in a comment); Dependabot opens weekly, grouped update PRs for npm and GitHub Actions.
 - `site-ui` 0.1.1: no code change, the first release through npm trusted publishing. 0.1.0 was
   published once by hand; npm now refuses direct publishing with a token that bypasses 2FA, so
   "Releasing" describes a hand-made first publish instead of a one-time token.
