@@ -1,7 +1,7 @@
 # Publishes every package (the root one and each packages/*) whose version npm doesn't have yet,
 # when it reaches main. Releasing = bump that package's "version" in a PR; merging it publishes.
-# Auth is npm trusted publishing (OIDC: no stored token). Only a package's very first publish, before
-# it exists on npm, uses a short-lived NPM_TOKEN secret, deleted afterwards (README "Releasing").
+# Auth is npm trusted publishing (OIDC: no stored token). A package's very first publish, before it
+# exists on npm, is done once by hand (README "Releasing").
 name: Publish
 
 on:
@@ -39,7 +39,7 @@ jobs:
             elif (cd "$dir" && npm publish); then
               echo "Published $name@$version."
             else
-              echo "::error::Publishing $name@$version failed. Is this repo its trusted publisher on npmjs.com, or (a new package) is NPM_TOKEN set? README 'Releasing'."
+              echo "::error::Publishing $name@$version failed. Is this repo its trusted publisher on npmjs.com? A new package is first published by hand: README 'Releasing'."
               failed=1
             fi
           done
