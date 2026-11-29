@@ -45,8 +45,9 @@ in the same change.
   release one, bump its `version` in a PR; each package has its own version.
 - Semver: changing or removing a rule or export is a breaking change for every consumer (minor
   bump while `0.x`, major after `1.0`); adding is a patch or minor. Say which in the PR.
-- Auth is npm trusted publishing (OIDC), so no token is stored; only a brand-new package's first
-  publish needs a short-lived `NPM_TOKEN` secret. Steps in `README.md` "Releasing".
+- Auth is npm trusted publishing (OIDC), so no token is stored. A brand-new package's first publish
+  is done once by hand with 2FA, since a trusted publisher can only be set on a package that exists.
+  Steps in `README.md` "Releasing".
 - Check what would ship with `npm pack --dry-run` (part of `npm run check`).
 
 ## Dependency boundaries
