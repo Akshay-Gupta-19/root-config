@@ -76,6 +76,12 @@ test('a path may start with the repository\'s own folder name', () => {
   assert.deepEqual(messages(root), [`paths tools/AGENT.md: names ${basename(root)}/tools/gone.ts, which does not exist`]);
 });
 
+test('a rule tree path may start with the repository\'s own folder name; a missing file is still reported', () => {
+  const root = sample();
+  writeFileSync(join(root, 'AGENT.md'), `\`\`\`\nAGENT.md\n├── ${basename(root)}/tools/AGENT.md\n└── gone/AGENT.md\n\`\`\`\n`);
+  assert.deepEqual(messages(root), ['rule-tree AGENT.md: its rule tree names gone/AGENT.md, which does not exist']);
+});
+
 test('pathsIn picks paths from backticks and links, and leaves commands, routes and placeholders', () => {
   assert.deepEqual(pathsIn('`a/b.ts` [x](docs/c.md#part) `npm run x` `/about/` `<id>.ts` `NNNN-x.md` `src/`'), ['a/b.ts', 'src/', 'docs/c.md']);
 });

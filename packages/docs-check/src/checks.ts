@@ -1,7 +1,7 @@
 // The checks, each a function from a loaded repository to the problems it finds. They are
 // mechanical: whether a description is still true, or a rule sits at the right level, is left to a
 // person or an agent reading the docs. `checkRepo` (index.ts) runs them all.
-import { posix } from 'node:path';
+import { basename, posix } from 'node:path';
 import type { Repo } from './files.js';
 
 /** One thing that's wrong, in one file. */
@@ -13,7 +13,7 @@ export interface Problem {
 
 const base = (file: string): string => file.split('/').pop() ?? file;
 const dirOf = (file: string): string => posix.dirname(file);
-const repoName = (repo: Repo): string => base(repo.root.replace(/\/+$/, ''));
+const repoName = (repo: Repo): string => basename(repo.root); // the root is an OS path (`\` on Windows), unlike `files`
 
 /** Code blocks (``` fenced) of a markdown text, joined. */
 const codeBlocks = (text: string): string[] => [...text.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map(([, body]) => body ?? '');
