@@ -72,9 +72,11 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 **Recent changes**
+- `docs-check` 0.1.2: on Windows, paths starting with the checked repo's own folder name are no
+  longer reported as missing.
 - CI and publishing: `actions/checkout` and `actions/setup-node` pinned to commit SHAs (the version
   in a comment); Dependabot opens weekly, grouped update PRs for npm and GitHub Actions.
 - `site-ui` 0.1.1: no code change, the first release through npm trusted publishing. 0.1.0 was
@@ -88,7 +90,7 @@ _Last updated: 2026-11-29_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.2.1, `docs-check` 0.1.1, `site-ui` 0.1.1.
+  `visual-lab` 0.2.1, `lab-player` 0.2.1, `docs-check` 0.1.2, `site-ui` 0.1.1.
 - `akshay-website`'s HLD lab uses the player and the page frame; the DSA site uses the player
   (vendored 0.1.0) and still has its own copy of the page frame until it switches.
 - No repo `extends` the root tooling config yet.
