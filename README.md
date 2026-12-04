@@ -72,9 +72,12 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-04_
 
 **Recent changes**
+- `lab-player` 0.3.0: fullscreen (F) and the recording frame (V) open with the code column hidden,
+  showing only the animation, until H shows it; leaving fullscreen restores the window's choice.
+  A behaviour change for every lab with code, hence the minor bump.
 - `docs-check` 0.1.2: on Windows, paths starting with the checked repo's own folder name are no
   longer reported as missing.
 - CI and publishing: `actions/checkout` and `actions/setup-node` pinned to commit SHAs (the version
@@ -86,12 +89,11 @@ _Last updated: 2026-11-30_
   (day, week, month), the booking calendar (availability, session lengths, requests to confirm or
   decline, a student view of open slots), a modal dialog, and the pure date, slot and layout maths
   (`site-ui/slots` for servers). Themed with `--cal-*` tokens.
-- Rule: few, broad packages. New shared code joins the package that fits its kind (`AGENT.md`).
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.2.1, `docs-check` 0.1.2, `site-ui` 0.1.1.
-- `akshay-website`'s HLD lab uses the player and the page frame; the DSA site uses the player
+  `visual-lab` 0.2.1, `lab-player` 0.2.1 (0.3.0 publishes on merge), `docs-check` 0.1.2, `site-ui` 0.1.1.
+- `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   (vendored 0.1.0) and still has its own copy of the page frame until it switches.
 - No repo `extends` the root tooling config yet.
 

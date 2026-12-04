@@ -20,7 +20,8 @@ this package never draws a data structure.
   (`structuredClone`), so state holds no functions, DOM nodes or class instances.
 - `line` is 1-based in the code shown, and may be a list of lines.
 - Fullscreen shows only the animation: the header, legend and step note are hidden there, and so
-  is anything marked `.vz-detail` (`css/player.css`). Window mode may explain more; fullscreen keeps
+  is anything marked `.vz-detail` (`css/player.css`). The drawing modes (F, V) open with the code
+  column hidden until H shows it; leaving fullscreen restores the window's choice. Window mode may explain more; fullscreen keeps
   labels, essentials and pop-ups (the workspace's visual-lab rule).
 - Generic only: no site's routes, auth, prices, demo copy or brand. Site-specific behaviour is an
   option the site passes: the inputs form and question (`createVisualizer`), who may change the

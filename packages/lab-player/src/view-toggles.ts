@@ -20,10 +20,13 @@ const toolButton = (label: string, icon: string): HTMLButtonElement => {
   return btn;
 };
 
-/** Show / hide button for the code + variables column (H). `onChange(visible)` applies it. */
-export function createCodeToggle(onChange: (visible: boolean) => void): HTMLButtonElement {
+/**
+ * Show / hide button for the code + variables column (H). `onChange(visible)` applies it, after a
+ * click or `setVisible(next)` (the visualizer hides the column when a drawing fullscreen mode opens).
+ */
+export function createCodeToggle(onChange: (visible: boolean) => void): ShowHideToggle {
   let visible = true;
-  const btn = toolButton('Hide code (H)', ICONS.code);
+  const btn = toolButton('Hide code (H)', ICONS.code) as ShowHideToggle;
   btn.dataset['tool'] = 'code';
   const render = (): void => {
     const label = visible ? 'Hide code (H)' : 'Show code (H)';
@@ -31,11 +34,13 @@ export function createCodeToggle(onChange: (visible: boolean) => void): HTMLButt
     btn.setAttribute('aria-label', label);
     btn.title = label;
   };
-  btn.addEventListener('click', () => {
-    visible = !visible;
+  btn.setVisible = (next: boolean): void => {
+    if (next === visible) return;
+    visible = next;
     render();
     onChange(visible);
-  });
+  };
+  btn.addEventListener('click', () => btn.setVisible(!visible));
   render();
   return btn;
 }
