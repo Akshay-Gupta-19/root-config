@@ -22,7 +22,7 @@ const toolButton = (label: string, icon: string): HTMLButtonElement => {
 
 /**
  * Show / hide button for the code + variables column (H). `onChange(visible)` applies it, after a
- * click or `setVisible(next)` (the visualizer hides the column when a drawing fullscreen mode opens).
+ * click or `setVisible(next)` (the visualizer hides the column when the recording frame opens).
  */
 export function createCodeToggle(onChange: (visible: boolean) => void): ShowHideToggle {
   let visible = true;

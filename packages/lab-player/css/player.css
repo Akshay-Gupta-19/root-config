@@ -3,7 +3,8 @@
    code modes, the phone layout and the syntax colours. Colours come from the tokens (visual-lab's
    css/tokens.css, or the site's own) and the themes (css/themes.css). Moved from the DSA Visual Lab.
    Site-specific: the watermark text is the site's `--vz-watermark-text` (a CSS string; none if unset),
-   and the site styles its own form controls inside .vz-fs-inputs / .vz-fs-question. */
+   and the site styles its own form controls inside .vz-fs-inputs / .vz-fs-question (the page frame's
+   own, css/shell.css, are styled there already). */
 
 /* ==========================================================================
    Visualizer shell: header, stage, explanation, code, variables, controls
