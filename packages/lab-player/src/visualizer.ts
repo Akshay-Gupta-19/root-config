@@ -7,9 +7,10 @@
  *   const viz = createVisualizer(root, { title, legend, panels: [{ key: 'arr', component: new ArrayView() }], code });
  *   viz.load(trace.frames);
  *
- * Fullscreen shows only the animation: the header, legend and step note are hidden there, so
- * explanations stay out of the panels, and the drawing modes (F, V) open with the code column hidden
- * until H shows it. Styles: `css/player.css` and `css/themes.css`.
+ * Fullscreen hides the explanations: the header, legend and step note are hidden there, so
+ * explanations stay out of the panels. Fullscreen (F) keeps the code column as the window shows it;
+ * the recording frame (V) opens with it hidden until H shows it. Styles: `css/player.css` and
+ * `css/themes.css`.
  */
 import { h, replayClass, richText } from '@akshayanimateddsa/visual-lab';
 import { createPlayer, type Player, type PlayerAction } from './player.js';
@@ -266,16 +267,17 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
 
   // The frame groups what fullscreen shows; it only takes a shape in the recording-frame mode.
   const frameEl = h('div', { class: 'vz-frame' });
-  // The drawing modes (F, V) show only the animation: each opens with the code column hidden, until
-  // H shows it. Leaving fullscreen brings back the column as it was in window mode.
+  // Fullscreen (F) shows the code column as the window does; the recording frame (V) keeps a reel
+  // clean: it opens with the column hidden, until H shows it. Entering F or leaving fullscreen brings
+  // back the window's choice.
   let lastMode: FullscreenMode = null;
   let windowCodeVisible = true;
   const [fullscreenToggle, recordingToggle, codeFullscreenToggle, codeFrameToggle] = createFullscreenToggles(el, (mode) => {
     codeMode = mode === 'code' || mode === 'code-frame';
     if (mode !== lastMode) {
       if (lastMode === null) windowCodeVisible = codeVisible;
-      if (mode === 'wide' || mode === 'frame') codeToggle.setVisible(false);
-      else if (mode === null) codeToggle.setVisible(windowCodeVisible);
+      if (mode === 'frame') codeToggle.setVisible(false);
+      else if (mode === 'wide' || mode === null) codeToggle.setVisible(windowCodeVisible);
       lastMode = mode;
     }
     updateSide();

@@ -1,7 +1,7 @@
 /* @akshayanimateddsa/lab-player: the lab page frame (shell.ts): base page styles, the top bar, the
    left sidebar (groups, numbered collapsible modules, tags), the page header (.lib-hero, .eyebrow,
-   .gradient-text), sections, cards, the lab home's stage cards, buttons and form controls. Moved from
-   the DSA Visual Lab; class names kept as they were.
+   .gradient-text), sections, cards, the lab home's stage cards, buttons and form controls (also in
+   the player's fullscreen bar, .vz-fs-inputs). Moved from the DSA Visual Lab; class names kept.
    Colours come from the page's tokens (--bg, --bg-elevated, --surface, --surface-2, --border,
    --border-strong, --text, --text-muted, --text-dim and the palette) and three lab tokens, defaulting
    to the DSA lab's: --lab-accent (links, the active item, focus), --lab-accent-2 (the second glow) and
@@ -608,6 +608,23 @@ a.card:hover {
 
 /* Fields a page swaps per problem; they flow in the form's row like any other field. */
 .form-fields { display: contents; }
+
+/* The form inside the player's fullscreen bar (the visualizer's `inputs`, I): no card, tighter. */
+.vz-fs-inputs .form {
+  margin: 0;
+  padding: 0;
+  gap: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.vz-fs-inputs .field input,
+.vz-fs-inputs .field select { padding: 6px 10px; font-size: 0.88rem; }
+.vz-fs-inputs .field textarea { min-height: 0; padding: 6px 10px; font-size: 0.85rem; }
+.vz-fs-inputs .segmented button { padding: 5px 12px; }
+.vz-fs-inputs .btn { padding-block: 8px; }
 
 
 .lib-section { scroll-margin-top: calc(var(--topbar) + 20px); }

@@ -40,8 +40,10 @@ viz.load(t.frames);
 
 Keys: Space plays, ← → step, Home / End, F fullscreen, V recording frame (1080×1920), C code
 fullscreen, B code in the recording frame, H code column, I inputs, Q question, Ctrl + ← → scroll
-cut-off content, ? lists them all. F and V open with the code column hidden (only the animation)
-until H shows it; leaving fullscreen brings it back as it was.
+cut-off content, ? lists them all. F keeps the code column as the window shows it; V opens with it
+hidden (only the animation) until H shows it; leaving fullscreen brings back the window's choice. I
+hides and shows the page's form (a lab's presets) in every mode: F opens with it in a bar at the
+top, V and the code modes without it.
 
 ## Site settings
 - `--lab-accent`, `--lab-accent-2`, `--lab-gradient` colour the page frame (default: the DSA lab's

@@ -72,27 +72,23 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 **Recent changes**
-- `lab-player` 0.3.0: fullscreen (F) and the recording frame (V) open with the code column hidden,
-  showing only the animation, until H shows it; leaving fullscreen restores the window's choice.
-  A behaviour change for every lab with code, hence the minor bump.
+- `lab-player` 0.4.0: fullscreen (F) keeps the code column as the window shows it again (H hides
+  it), as the DSA lab does; only the recording frame (V) opens with it hidden. The page frame's form
+  controls (`css/shell.css`) get a compact look inside the fullscreen bar, so a lab's presets show
+  there (I hides them). A behaviour change for every lab with code, hence the minor bump.
+- `lab-player` 0.3.0: fullscreen (F) and the recording frame (V) opened with the code column hidden.
 - `docs-check` 0.1.2: on Windows, paths starting with the checked repo's own folder name are no
   longer reported as missing.
 - CI and publishing: `actions/checkout` and `actions/setup-node` pinned to commit SHAs (the version
   in a comment); Dependabot opens weekly, grouped update PRs for npm and GitHub Actions.
-- `site-ui` 0.1.1: no code change, the first release through npm trusted publishing. 0.1.0 was
-  published once by hand; npm now refuses direct publishing with a token that bypasses 2FA, so
-  "Releasing" describes a hand-made first publish instead of a one-time token.
-- `site-ui` 0.1.0 (new): the broad package for generic site components. An Outlook-style calendar
-  (day, week, month), the booking calendar (availability, session lengths, requests to confirm or
-  decline, a student view of open slots), a modal dialog, and the pure date, slot and layout maths
-  (`site-ui/slots` for servers). Themed with `--cal-*` tokens.
+- `site-ui` 0.1.1: no code change, the first release through npm trusted publishing.
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.2.1 (0.3.0 publishes on merge), `docs-check` 0.1.2, `site-ui` 0.1.1.
+  `visual-lab` 0.2.1, `lab-player` 0.3.0 (0.4.0 publishes on merge), `docs-check` 0.1.2, `site-ui` 0.1.1.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   (vendored 0.1.0) and still has its own copy of the page frame until it switches.
 - No repo `extends` the root tooling config yet.

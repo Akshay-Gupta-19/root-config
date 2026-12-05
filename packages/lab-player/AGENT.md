@@ -19,14 +19,16 @@ this package never draws a data structure.
   step passes that key again, and is then replaced, not merged. `step()` deep-copies
   (`structuredClone`), so state holds no functions, DOM nodes or class instances.
 - `line` is 1-based in the code shown, and may be a list of lines.
-- Fullscreen shows only the animation: the header, legend and step note are hidden there, and so
-  is anything marked `.vz-detail` (`css/player.css`). The drawing modes (F, V) open with the code
-  column hidden until H shows it; leaving fullscreen restores the window's choice. Window mode may explain more; fullscreen keeps
-  labels, essentials and pop-ups (the workspace's visual-lab rule).
+- Fullscreen hides the explanations: the header, legend and step note, and anything marked
+  `.vz-detail` (`css/player.css`). Fullscreen (F) keeps the code column as the
+  window shows it (H hides it); the recording frame (V) opens with it hidden until H shows it;
+  entering F or leaving fullscreen restores the window's choice. Window mode may explain more;
+  fullscreen keeps labels, essentials, pop-ups and the code (the workspace's visual-lab rule).
 - Generic only: no site's routes, auth, prices, demo copy or brand. Site-specific behaviour is an
   option the site passes: the inputs form and question (`createVisualizer`), who may change the
   motion (`setMotionAllowed`, off by default), the watermark text (`--vz-watermark-text`), and the
-  styling of the site's own form controls inside `.vz-fs-inputs` / `.vz-fs-question`.
+  styling of the site's own form controls inside `.vz-fs-inputs` / `.vz-fs-question` (the page
+  frame's controls, `css/shell.css`, carry their compact fullscreen look themselves).
 - Nothing touches the DOM at import time (`test/catalogue.test.js` imports the package in Node). The
   one side effect at load is `motion-choice.ts` pointing visual-lab's `tween` at the page's motion.
 - Themes: `.vz` in `css/themes.css` sets Midnight's whole palette, so the box looks the same on any
