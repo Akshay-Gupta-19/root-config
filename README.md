@@ -10,8 +10,8 @@ Public collection of shared npm packages for the workspace, published under `@ak
 - [`@akshayanimateddsa/docs-check`](packages/docs-check/README.md): a command that checks a
   repository's agent docs stay true to it (rule files, ADRs, roadmap lists, README status).
 - [`@akshayanimateddsa/site-ui`](packages/site-ui/README.md): generic site components: an
-  Outlook-style calendar (day, week, month) with 1:1 session booking, a modal dialog, and the pure
-  date and slot maths behind them; themed with CSS variables.
+  Outlook-style calendar (day, week, month) with 1:1 session booking, a modal dialog, an animated
+  form, and the pure date, slot and answer-check maths behind them; themed with CSS variables.
 Technical rules and the release process for agents: [`AGENT.md`](AGENT.md) (loaded by `CLAUDE.md`).
 
 | File | Purpose |
@@ -72,27 +72,27 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-17_
 
 **Recent changes**
-- `lab-player` 0.4.0: fullscreen (F) keeps the code column as the window shows it again (H hides
-  it), as the DSA lab does; only the recording frame (V) opens with it hidden. The page frame's form
-  controls (`css/shell.css`) get a compact look inside the fullscreen bar, so a lab's presets show
-  there (I hides them). A behaviour change for every lab with code, hence the minor bump.
-- `lab-player` 0.3.0: fullscreen (F) and the recording frame (V) opened with the code column hidden.
+- `site-ui` 0.2.0: an animated form. `createField` builds a question from a field definition,
+  `watchForm` makes fields rise in turn, ticks answered ones, shakes invalid ones and reports every
+  focus, keystroke and finished answer so a site can animate from them; `css/form.css` (`--uf-*`
+  tokens). `checkAnswers` checks the answers, also at `site-ui/form-check` for servers. Taken from
+  the DSA site's registration form.
+- `lab-player` 0.4.0: fullscreen (F) keeps the code column as the window shows it (H hides it); the
+  page frame's controls get a compact look in the fullscreen bar.
 - `docs-check` 0.1.2: on Windows, paths starting with the checked repo's own folder name are no
   longer reported as missing.
-- CI and publishing: `actions/checkout` and `actions/setup-node` pinned to commit SHAs (the version
-  in a comment); Dependabot opens weekly, grouped update PRs for npm and GitHub Actions.
-- `site-ui` 0.1.1: no code change, the first release through npm trusted publishing.
+- CI and publishing: actions pinned to commit SHAs; Dependabot opens weekly, grouped update PRs.
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.3.0 (0.4.0 publishes on merge), `docs-check` 0.1.2, `site-ui` 0.1.1.
+  `visual-lab` 0.2.1, `lab-player` 0.4.0, `docs-check` 0.1.2, `site-ui` 0.1.1 (0.2.0 publishes on merge).
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
-  (vendored 0.1.0) and still has its own copy of the page frame until it switches.
+  and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
 
 **Next steps**
-- The DSA site vendors `site-ui` 0.1.1 from npm for its `/calendar`.
+- The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
 - Other sites' labs build on `visual-lab` and `lab-player`; other generic site parts go into `site-ui`.

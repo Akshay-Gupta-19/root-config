@@ -14,6 +14,11 @@ CSS variable, so each site gives them its own theme. Every export is listed with
 - **Slots** (`openSlots`, `isOpenSlot`, also at `@akshayanimateddsa/site-ui/slots` for servers):
   available time cut into sessions, minus taken times. A server checks a request with the same code.
 - **Dialog** (`openDialog`): a modal on `<dialog>` with async action buttons.
+- **Animated form** (`createField`, `watchForm`): questions built from field definitions, fields
+  that rise in one after another, a tick on each answered one, a shake on a wrong one. Every focus,
+  keystroke and finished answer is reported, so a site can animate from the person's typing.
+- **Form checks** (`checkAnswers`, also at `@akshayanimateddsa/site-ui/form-check` for servers):
+  answers trimmed and checked by type (text, phone, email, link, year, choice) and limits.
 
 ## Using it
 ```bash
@@ -45,6 +50,26 @@ createBookingCalendar(document.getElementById('calendar'), {
 
 All times are epoch milliseconds and days are `'YYYY-MM-DD'`, read in the `timeZone` you pass.
 
+A form (with `css/form.css` linked):
+
+```js
+import { checkAnswers, createField, watchForm } from '@akshayanimateddsa/site-ui';
+
+const fields = [
+  { name: 'name', label: 'Your name', type: 'text', required: true, max: 80 },
+  { name: 'year', label: 'Graduation year', type: 'year', required: true, min: 1980, max: 2040 },
+];
+const form = document.querySelector('form');           // <form class="uf-form" novalidate>
+form.prepend(...fields.map((field) => createField(field)));
+const watcher = watchForm(form, { fields, onEvent: (e) => draw(e) });   // e: kind, name, value, answered
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const { answers, error, field } = checkAnswers(fields, Object.fromEntries(new FormData(form)));
+  if (error) return watcher.markInvalid(field);
+  send(answers);                                       // the server runs checkAnswers again
+});
+```
+
 ## Theming
 Set the `--cal-*` tokens on `.cal`, or on `:root` so the dialogs (which sit in `body`) pick them up
 too. For example, a dark theme:
@@ -70,9 +95,12 @@ src/calendar/layout.ts    events of a day, time-grid spans and overlap columns (
 src/calendar/calendar.ts  the calendar view
 src/calendar/booking.ts   the booking calendar
 src/dialog.ts             the modal dialog
+src/form/check.ts         form answers checked by field type and limits (pure)
+src/form/form.ts          the animated form: fields from definitions, the watcher
 src/dom.ts                internal element helper (text only, never HTML)
 css/calendar.css          calendar and booking styles, --cal-* tokens
 css/dialog.css            dialog styles, --ui-* tokens
+css/form.css              form styles and motion, --uf-* tokens
 ```
 
 ## Before changing it

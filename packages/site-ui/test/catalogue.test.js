@@ -26,6 +26,11 @@ test('every stylesheet in the catalogue exists, and every stylesheet is in it', 
   assert.deepEqual(Object.keys(catalogue.css).sort(), shipped);
 });
 
+test('the form-check entry point loads on its own, for a server', async () => {
+  const check = await import('../dist/form/check.js');
+  assert.equal(typeof check.checkAnswers, 'function');
+});
+
 test('the slots entry point loads on its own, for a server', async () => {
   const slots = await import('../dist/calendar/slots.js');
   assert.equal(typeof slots.openSlots, 'function');

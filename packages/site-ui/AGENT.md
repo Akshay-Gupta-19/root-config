@@ -10,26 +10,31 @@ and how to use it: [`README.md`](README.md).
 The broad package for generic **site** components (the broad-package rule in the root `AGENT.md`): anything a website of the
 workspace shows that isn't a lab view (`visual-lab`) or part of the lab player (`lab-player`). A new
 generic site component goes here as a folder or file, not into a new package. Today: the calendar
-(`src/calendar/`: the view, the booking calendar, and the pure date, slot and layout maths) and the
-modal dialog (`src/dialog.ts`).
+(`src/calendar/`: the view, the booking calendar, and the pure date, slot and layout maths), the
+modal dialog (`src/dialog.ts`) and the animated form (`src/form/`: the pure answer checks in
+`check.ts`, the fields and the watcher in `form.ts`).
 
-Not responsible for: storing or loading data, prices, auth, or any server. A site passes its data
+Not responsible for: storing or loading data, prices, auth, any server, or a site's own form
+animations (a site draws them from `watchForm`'s events). A site passes its data
 in and gets callbacks out; its server keeps the rules that must be trusted.
 
 ## Invariants
 - Generic only: no site's routes, brand, copy about a product, prices or sign-in. Words a person
   reads in the components are plain and generic ("Available", "Request", "Session lengths").
 - Nothing touches the DOM at import time (`test/catalogue.test.js` imports the package in Node).
-  The pure modules (`calendar/dates.ts`, `slots.ts`, `layout.ts`) never touch the DOM at all: a
-  site's server imports `slots.ts` (`@akshayanimateddsa/site-ui/slots`) to check a booking with the
-  same rule the page shows.
+  The pure modules (`calendar/dates.ts`, `slots.ts`, `layout.ts`, `form/check.ts`) never touch the
+  DOM at all: a site's server imports `slots.ts` (`@akshayanimateddsa/site-ui/slots`) to check a
+  booking, and `form/check.ts` (`@akshayanimateddsa/site-ui/form-check`) to check a form's answers,
+  with the same rule the page shows.
 - Text from data goes in as text nodes (`dom.ts`), never as HTML.
 - Days are `'YYYY-MM-DD'` strings and instants epoch milliseconds; every wall-clock reading takes
   the time zone as an argument (`Intl`), never the machine's zone.
 - Every colour, font and size is a CSS token (`--cal-*` in `css/calendar.css`, `--ui-*` in
-  `css/dialog.css`, defaulting to the calendar's): a site themes the components by setting tokens,
+  `css/dialog.css`, defaulting to the calendar's; `--uf-*` in `css/form.css`, defaulting to
+  `--ui-*`): a site themes the components by setting tokens,
   never by overriding rules. A new colour is a new token with a default.
 - No runtime dependencies.
+- Every animation (the form's rise, tick and shake included) stops under `prefers-reduced-motion`.
 
 ## Gotchas
 - The dialog lives in `document.body`, outside `.cal`: a site sets the tokens it changes on `:root`
@@ -42,7 +47,14 @@ in and gets callbacks out; its server keeps the rules that must be trusted.
   the booking calendar's student mode, so the session is picked first); under 640px a calendar opened
   in week view starts in day view.
 
+## Gotchas (form)
+- `watchForm` reports `input` on every keystroke and `commit` on the control's `change` (a text
+  field's on blur): a site's animation that rebuilds a structure (a heap, a stack) listens to
+  `commit`, one that follows the typing (a pointer, a window over the letters) to `input`.
+- It sets `--uf-i` on every child of the form, in order, for the staggered rise: a site that adds
+  children later (a price row) gets no delay for them, which is what it wants.
+
 ## Testing
 `npm test -w @akshayanimateddsa/site-ui`: the date maths (India and a daylight-saving zone), slots
-and the server check, the time-grid layout, the catalogue. The views need a browser: check a change
-in a site's page that uses them (the DSA site's `/calendar` browser test) before releasing it.
+and the server check, the time-grid layout, the form checks, the catalogue. The views need a browser: check a change
+in a site's page that uses them (the DSA site's `/calendar` and register browser tests) before releasing it.
