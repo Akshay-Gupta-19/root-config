@@ -1,0 +1,67 @@
+/*
+ * The animated form (src/form/form.ts): .uf-form (a two-column grid, one column on phones), its
+ * .uf-field questions (title, "(optional)", the answered tick, the control), .uf-wide for anything
+ * spanning both columns, and .uf-submit / .uf-status for the button row. watchForm adds .uf-live
+ * (fields rise in one after another, --uf-i each), .is-ok (answered: green edge and tick) and
+ * .is-invalid (red edge, one shake). Every colour is a --uf-* token defaulting to the dialog's
+ * --ui-* ones, so a site that themes those themes the form; all motion stops under
+ * prefers-reduced-motion.
+ */
+.uf-form {
+  --uf-text: var(--ui-text, #242424);
+  --uf-muted: var(--ui-muted, #616161);
+  --uf-bg: var(--ui-bg, #ffffff);
+  --uf-border: var(--ui-border, #c7c7c7);
+  --uf-accent: var(--ui-accent, #0f6cbd);
+  --uf-ok: #13a10e;
+  --uf-danger: var(--ui-danger, #c50f1f);
+  --uf-radius: 10px;
+  --uf-gap: 16px 18px;
+  --uf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --uf-stagger: 70ms;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uf-gap);
+}
+.uf-form > * { min-width: 0; }
+.uf-wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .uf-form { grid-template-columns: minmax(0, 1fr); } }
+
+.uf-field { display: grid; align-content: start; gap: 7px; font-size: 0.9rem; color: var(--uf-muted); }
+.uf-label { display: block; color: var(--uf-text); font-weight: 600; }
+.uf-label small { color: var(--uf-muted); font-weight: 400; }
+.uf-tick {
+  float: right; margin-left: 6px; color: var(--uf-ok); font-weight: 700;
+  opacity: 0; transform: scale(0.4); transition: opacity 0.3s, transform 0.3s var(--uf-ease);
+}
+.uf-field.is-ok .uf-tick { opacity: 1; transform: none; }
+
+.uf-field :is(input, select, textarea) {
+  font: inherit; font-size: 1rem; color: var(--uf-text); background: var(--uf-bg);
+  border: 1px solid var(--uf-border); border-radius: var(--uf-radius);
+  padding: 11px 12px; min-height: 46px; width: 100%; box-sizing: border-box; min-width: 0; resize: vertical;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.uf-field :is(input, select, textarea):focus {
+  outline: none; border-color: var(--uf-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--uf-accent) 18%, transparent), 0 0 24px color-mix(in srgb, var(--uf-accent) 20%, transparent);
+}
+.uf-field.is-ok :is(input, select, textarea) { border-color: color-mix(in srgb, var(--uf-ok) 55%, transparent); }
+.uf-field.is-invalid :is(input, select, textarea) { border-color: var(--uf-danger); }
+.uf-field.is-invalid { animation: uf-shake 0.4s; }
+
+.uf-submit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 6px; }
+.uf-status { margin: 0; font-size: 0.9rem; color: var(--uf-muted); }
+.uf-status[data-tone="error"] { color: var(--uf-danger); }
+.uf-status[data-tone="success"] { color: var(--uf-ok); }
+
+.uf-live > * { animation: uf-rise 0.6s var(--uf-ease) both; animation-delay: calc(var(--uf-i, 0) * var(--uf-stagger)); }
+.uf-live > .uf-field.is-invalid { animation: uf-shake 0.4s; }
+
+@keyframes uf-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes uf-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .uf-form *, .uf-live > * { animation: none !important; transition: none !important; }
+}

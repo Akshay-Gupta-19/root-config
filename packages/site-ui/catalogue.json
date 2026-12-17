@@ -38,8 +38,17 @@
   "dialog": {
     "openDialog": "A modal dialog on <dialog>: title, body, action buttons that may be async (errors shown inside, the dialog stays open)."
   },
+  "form": {
+    "checkAnswers": "Checks raw form input against a list of fields: the clean answers (trimmed, years as numbers, empty optional ones left out) or the first problem and its field; a server runs the same check.",
+    "checkField": "One answer checked by its field's type and limits: its clean value, or a message.",
+    "isPhone": "Whether text is a phone number as people type it: 10 to 15 digits, spaces, ( ) - and a leading +.",
+    "answerText": "The words shown for a stored answer: a select's option label, or the answer itself.",
+    "createField": "One question as a .uf-field label (title, (optional), the answered tick, the control) from a field definition.",
+    "watchForm": "Brings a form to life: fields rise in turn, answered ones get a tick, marked ones shake; reports every focus, keystroke and finished answer so a site can animate from them."
+  },
   "css": {
     "css/calendar.css": "The calendar and booking calendar: toolbar, sidebar, small month, time grid, month cells, event blocks and chips, booking panels, phone layout; every colour a --cal-* token (Outlook-like light defaults) a site sets to its theme.",
-    "css/dialog.css": "The modal dialog, its form fields and buttons, and the booking details list; tokens --ui-* default to the calendar's --cal-*."
+    "css/dialog.css": "The modal dialog, its form fields and buttons, and the booking details list; tokens --ui-* default to the calendar's --cal-*.",
+    "css/form.css": "The animated form: two-column grid, fields, ticks, invalid shake, the staggered rise, the submit row; every colour a --uf-* token defaulting to the dialog's --ui-*."
   }
 }
