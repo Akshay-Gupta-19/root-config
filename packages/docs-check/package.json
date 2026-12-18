@@ -31,7 +31,7 @@
     "check": "npm run build && npm test && npm pack --dry-run"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^26.6.11"
   },
   "publishConfig": {
     "access": "public",
