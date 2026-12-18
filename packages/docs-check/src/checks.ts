@@ -4,11 +4,12 @@
 import { basename, posix } from 'node:path';
 import type { Repo } from './files.js';
 
-/** One thing that's wrong, in one file. */
+/** One thing that's wrong, in one file. A `warning` is reported but doesn't fail the run. */
 export interface Problem {
-  check: 'pairs' | 'rule-tree' | 'paths' | 'adrs' | 'lists' | 'readme-status';
+  check: 'pairs' | 'rule-tree' | 'paths' | 'adrs' | 'lists' | 'readme-status' | 'rule-size' | 'indexes';
   file: string;
   message: string;
+  warning?: true;
 }
 
 const base = (file: string): string => file.split('/').pop() ?? file;
@@ -226,4 +227,33 @@ export function checkReadmeStatus(repo: Repo): Problem[] {
   if (status === undefined) return [{ check: 'readme-status', file: 'README.md', message: 'has no "## Status" section' }];
   if (!/^_Last updated: \d{4}-\d{2}-\d{2}_\s*$/m.test(status)) return [{ check: 'readme-status', file: 'README.md', message: 'its Status section has no "_Last updated: YYYY-MM-DD_" line' }];
   return [];
+}
+
+/** The default size, in lines, above which a rule file gets a `rule-size` warning. */
+export const RULE_LINES = 150;
+
+/**
+ * A soft warning (never a failure) for each rule file (`AGENT.md`, `CLAUDE.md`) longer than
+ * `ruleLines`: rule files are read in every session, so the fix is to move rules down to the
+ * folder they apply to, or reference material to a doc read only when needed, never to cut rules.
+ */
+export function checkRuleSize(repo: Repo): Problem[] {
+  const limit = repo.config.ruleLines ?? RULE_LINES;
+  return repo.files
+    .filter((file) => /(^|\/)(AGENT|CLAUDE)\.md$/.test(file))
+    .flatMap((file): Problem[] => {
+      const lines = repo.read(file).trimEnd().split('\n').length;
+      return lines > limit
+        ? [{ check: 'rule-size', file, warning: true, message: `has ${String(lines)} lines (soft limit ${String(limit)}): move rules down to their folder, or reference material to a doc read when needed` }]
+        : [];
+    });
+}
+
+/** Each folder in `indexes` has an index file (`index.ts`, `index.js` or `index.mjs`): the catalogue to search before writing new code. */
+export function checkIndexes(repo: Repo): Problem[] {
+  return (repo.config.indexes ?? []).flatMap((dir): Problem[] => {
+    const folder = dir.replace(/\/$/, '');
+    if (['index.ts', 'index.js', 'index.mjs'].some((name) => repo.files.includes(`${folder}/${name}`))) return [];
+    return [{ check: 'indexes', file: folder, message: 'has no index file (index.ts, index.js or index.mjs) listing what it holds' }];
+  });
 }

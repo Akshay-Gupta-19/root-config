@@ -143,3 +143,19 @@ test('the docs-check command prints the problems and exits with 1, or exits with
   assert.throws(() => execFileSync('node', [cli, '--root', sample({ 'tools/CLAUDE.md': null })], { stdio: 'pipe' }), (error) =>
     error.status === 1 && String(error.stderr).includes('pairs:') && String(error.stderr).includes('has no CLAUDE.md beside it'));
 });
+
+test('a rule file over the soft size limit gets a warning, and the command still exits with 0', () => {
+  const long = `# Rules\n@AGENT.md\n${'a line\n'.repeat(160)}`;
+  const root = sample({ 'tools/CLAUDE.md': long });
+  assert.deepEqual(messages(root), ['rule-size tools/CLAUDE.md: has 162 lines (soft limit 150): move rules down to their folder, or reference material to a doc read when needed']);
+  assert.equal(checkRepo(root)[0]?.warning, true);
+  assert.deepEqual(messages(sample({ 'tools/CLAUDE.md': long, 'package.json': JSON.stringify({ docsCheck: { ruleLines: 200 } }) })), []);
+  const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+  assert.match(execFileSync('node', [cli, '--root', root], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), /^$/);
+});
+
+test('a shared folder named in "indexes" without an index file is reported', () => {
+  const config = (dirs) => JSON.stringify({ docsCheck: { indexes: dirs } });
+  assert.deepEqual(messages(sample({ 'package.json': config(['tools/']) })), ['indexes tools: has no index file (index.ts, index.js or index.mjs) listing what it holds']);
+  assert.deepEqual(messages(sample({ 'package.json': config(['tools']), 'tools/index.ts': 'export {};\n' })), []);
+});

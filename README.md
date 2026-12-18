@@ -72,9 +72,11 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-18_
 
 **Recent changes**
+- `docs-check` 0.1.3: a `rule-size` warning (never a failure) for rule files over `ruleLines`
+  (default 150), and an opt-in `indexes` check that each listed shared folder has an index file.
 - `site-ui` 0.2.0: an animated form. `createField` builds a question from a field definition,
   `watchForm` makes fields rise in turn, ticks answered ones, shakes invalid ones and reports every
   focus, keystroke and finished answer so a site can animate from them; `css/form.css` (`--uf-*`
@@ -82,13 +84,11 @@ _Last updated: 2026-12-17_
   the DSA site's registration form.
 - `lab-player` 0.4.0: fullscreen (F) keeps the code column as the window shows it (H hides it); the
   page frame's controls get a compact look in the fullscreen bar.
-- `docs-check` 0.1.2: on Windows, paths starting with the checked repo's own folder name are no
-  longer reported as missing.
 - CI and publishing: actions pinned to commit SHAs; Dependabot opens weekly, grouped update PRs.
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.4.0, `docs-check` 0.1.2, `site-ui` 0.1.1 (0.2.0 publishes on merge).
+  `visual-lab` 0.2.1, `lab-player` 0.4.0, `docs-check` 0.1.2 (0.1.3 publishes on merge), `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
