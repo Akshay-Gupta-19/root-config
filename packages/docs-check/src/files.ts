@@ -21,6 +21,10 @@ export interface DocsCheckConfig {
   ignore?: string[];
   /** Whether the root README.md must have a dated `## Status` section. Default true. */
   readmeStatus?: boolean;
+  /** Lines above which a rule file gets a soft `rule-size` warning (never a failure). Default 150. */
+  ruleLines?: number;
+  /** Shared-code folders that must each hold an index file (`index.ts`/`.js`/`.mjs`) listing their pieces. */
+  indexes?: string[];
 }
 
 /** A repository as the checks see it. */
