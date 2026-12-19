@@ -777,6 +777,82 @@ html.vz-lock-scroll { overflow: hidden; }
 .vz.is-recording .vz-speed-wrap > span,
 .vz.is-recording .vz-counter { display: none; }
 
+/* ---------- Webcam (src/webcam.ts) ----------
+   A box in the bottom-right corner above the controls, in every view. In the recording frame it
+   takes the bottom half of the 9:16 frame, under the drawing. Minimised (M) it is a small corner
+   box everywhere, and the drawing gets the room. Full screen (Z) covers the screen (the whole
+   9:16 frame in the recording frame), with its own button back, as the controls are under it. */
+.vz-cam-tools { display: flex; align-items: center; gap: 6px; }
+.vz-cam-tools[hidden], .vz-cam-tools > [hidden] { display: none; }
+.vz-cam-message { font: 600 0.78rem var(--font-mono, monospace); color: var(--amber); white-space: nowrap; }
+.vz-cam-message:empty { display: none; }
+
+.vz-cam { display: none; }
+.vz.has-cam .vz-cam {
+  display: block;
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--vz-controls-h, 64px) + 16px);
+  z-index: 5;
+  width: clamp(200px, 22vw, 420px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+.vz.has-cam.is-cam-mini .vz-cam { width: clamp(120px, 11vw, 220px); }
+/* Mirrored, as people expect to see themselves. */
+.vz-cam video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+.vz.is-recording.has-cam .vz-cam { right: 12px; bottom: calc(var(--vz-controls-h, 64px) + 12px); }
+.vz.is-recording.has-cam.is-cam-mini .vz-cam { width: 30%; }
+.vz.is-recording.has-cam:not(.is-cam-mini):not(.is-cam-full) .vz-cam {
+  position: static;
+  flex: 0 0 50%;
+  width: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vz-cam-exit { display: none; }
+.vz.has-cam.is-cam-full .vz-cam {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.vz.has-cam.is-cam-full .vz-cam-exit {
+  display: grid;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.45);
+  border-color: rgb(255 255 255 / 0.3);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.vz.has-cam.is-cam-full .vz-cam-exit:hover,
+.vz.has-cam.is-cam-full .vz-cam-exit:focus-visible { opacity: 1; }
+/* In the recording frame, full screen is the whole 9:16 frame (its sides cut off to fit). */
+.vz.is-recording.has-cam.is-cam-full .vz-frame > .vz-cam {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+}
+
 /* Code in the recording frame (B): the code panel fills the frame. */
 .vz.is-recording.is-code-view .vz-side {
   top: 0;

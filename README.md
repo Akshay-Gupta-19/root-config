@@ -72,9 +72,12 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-19_
 
 **Recent changes**
+- `lab-player` 0.5.0: a webcam in every box, for teaching with the lab on screen (the DSA lab's
+  admins-only one, removed in November, back for everyone): off until W or its button, then
+  minimise (M) and full screen (Z); in the recording frame the bottom half. `webcam: false` hides it.
 - `docs-check` 0.1.3: a `rule-size` warning (never a failure) for rule files over `ruleLines`
   (default 150), and an opt-in `indexes` check that each listed shared folder has an index file.
 - `site-ui` 0.2.0: an animated form. `createField` builds a question from a field definition,
@@ -88,11 +91,12 @@ _Last updated: 2026-12-18_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.4.0, `docs-check` 0.1.2 (0.1.3 publishes on merge), `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.4.0 (0.5.0 publishes on merge), `docs-check` 0.1.3, `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
 
 **Next steps**
+- Both sites move to `lab-player` 0.5.0 (the DSA site also allows the camera in its headers).
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
 - Other sites' labs build on `visual-lab` and `lab-player`; other generic site parts go into `site-ui`.

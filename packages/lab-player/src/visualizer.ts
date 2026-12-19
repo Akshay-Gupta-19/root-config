@@ -2,7 +2,7 @@
  * Mounts a complete step-by-step visualization in `root`: header, a stage of panels (each a view
  * with `el` and `update(state, ctx)`, getting `frame.state[key]`), the operation pop-up, legend,
  * step note, optional code + variables column, and the playback bar with its tools (theme, motion,
- * view toggles, fullscreen modes, shortcuts). The whole player in one call:
+ * view toggles, fullscreen modes, webcam, shortcuts). The whole player in one call:
  *
  *   const viz = createVisualizer(root, { title, legend, panels: [{ key: 'arr', component: new ArrayView() }], code });
  *   viz.load(trace.frames);
@@ -25,6 +25,7 @@ import { currentMotion, onMotionChange } from './motion-choice.js';
 import { createShortcutsHelp } from './shortcuts.js';
 import { isMac, isScrollKey, scrollCropped } from './scroll-keys.js';
 import { createLegend, type LegendItem } from './legend.js';
+import { createWebcam, WEBCAM_SHORTCUTS } from './webcam.js';
 
 const BASE_TRANSITION_MS = 650;
 const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -88,6 +89,11 @@ export interface VisualizerConfig {
    * button (Q), starting hidden in every mode. Default: none.
    */
   question?: HTMLElement | null;
+  /**
+   * The webcam button (W) in the controls, with minimise (M) and full screen (Z) once it is on
+   * (`webcam.ts`). Default true; the camera itself stays off until the viewer turns it on.
+   */
+  webcam?: boolean;
 }
 
 /** What `load` may change besides the frames. */
@@ -129,6 +135,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     compact = false,
     inputs = sibling instanceof HTMLElement && sibling.matches('form') ? sibling : null,
     question = null,
+    webcam: withWebcam = true,
   } = config;
 
   const player = createPlayer<Frame>({ interval });
@@ -189,7 +196,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   const el = h('div', {
     class: `vz ${compact ? 'vz--compact' : ''}`,
     tabindex: '0',
-    'aria-label': 'Algorithm visualization. Space plays, arrow keys step, Control with an arrow scrolls cut-off content sideways, F fullscreen, V recording frame, C code fullscreen, H shows or hides the code, I inputs, Q question in fullscreen, question mark lists every shortcut.',
+    'aria-label': 'Algorithm visualization. Space plays, arrow keys step, Control with an arrow scrolls cut-off content sideways, F fullscreen, V recording frame, C code fullscreen, H shows or hides the code, I inputs, Q question in fullscreen, W webcam, question mark lists every shortcut.',
   });
 
   // The side column shows when it has content and the viewer has not hidden it (code fullscreen
@@ -287,6 +294,8 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   codePanel.addTool(codeFullscreenToggle);
   codePanel.addTool(codeFrameToggle);
   questionToggle.hidden = true; // only in fullscreen, and only with a question
+  // The viewer's camera over the box, for teaching with the lab on screen (webcam.ts).
+  const webcam = withWebcam ? createWebcam(el, () => setTimeout(fitToScreen, 80)) : null;
   const mac = isMac();
   // "?" lists every key below; keep it in step when a key is added.
   const shortcuts = createShortcutsHelp(el, () => [
@@ -320,11 +329,16 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
         { keys: ['?'], label: 'Show / hide these shortcuts' },
       ],
     },
+    ...(webcam && !webcam.tools.hidden ? [{ title: 'Webcam', keys: WEBCAM_SHORTCUTS }] : []),
   ]);
   const controls = createControls(player as Player<unknown>, [
-    createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
+    ...(webcam ? [webcam.tools] : []), createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
   ]);
   frameEl.append(fsBar, fsQuestion, fsInputs, body, controls);
+  if (webcam) {
+    frameEl.append(webcam.camera);
+    webcam.attach(controls);
+  }
   el.append(headerEl, frameEl);
   root.replaceChildren(el);
 
@@ -474,6 +488,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     if ((event.key === 'h' || event.key === 'H') && !codeToggle.hidden) return codeToggle.click();
     if ((event.key === 'i' || event.key === 'I') && inputs) return inputsToggle.click();
     if ((event.key === 'q' || event.key === 'Q') && !questionToggle.hidden) return questionToggle.click();
+    if (webcam?.handleKey(event.key)) return;
     const action = KEYS[event.key];
     if (!action) return;
     event.preventDefault();

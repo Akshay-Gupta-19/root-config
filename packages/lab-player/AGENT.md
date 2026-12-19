@@ -26,7 +26,8 @@ this package never draws a data structure.
   fullscreen keeps labels, essentials, pop-ups and the code (the workspace's visual-lab rule).
 - Generic only: no site's routes, auth, prices, demo copy or brand. Site-specific behaviour is an
   option the site passes: the inputs form and question (`createVisualizer`), who may change the
-  motion (`setMotionAllowed`, off by default), the watermark text (`--vz-watermark-text`), and the
+  motion (`setMotionAllowed`, off by default), whether the box has a webcam (`webcam: false`; the
+  camera stays off until the viewer turns it on, and nothing is recorded or sent), the watermark text (`--vz-watermark-text`), and the
   styling of the site's own form controls inside `.vz-fs-inputs` / `.vz-fs-question` (the page
   frame's controls, `css/shell.css`, carry their compact fullscreen look themselves).
 - Nothing touches the DOM at import time (`test/catalogue.test.js` imports the package in Node). The
@@ -53,6 +54,6 @@ this package never draws a data structure.
 
 ## Testing
 `npm test -w @akshayanimateddsa/lab-player`: the engine (snapshots, carry-over, seeking, playback on
-a mock clock), the catalogue, themes against the CSS, the motion setting, the Java highlighter. The
+a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the Java highlighter. The
 box itself needs a browser: check a change in a site's page that uses every part (a showcase page
 and the site's browser tests of the lab) before releasing it.

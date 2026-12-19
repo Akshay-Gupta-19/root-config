@@ -2,7 +2,7 @@
 
 The step player for visual labs: a demo records its algorithm's steps as snapshot frames, and the
 player shows them in a lab box with the step note, Java code and variables, playback controls,
-keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes and a motion setting.
+keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes, a motion setting and a webcam.
 Plain DOM, no framework. The views it plays are [`@akshayanimateddsa/visual-lab`](../visual-lab)'s,
 or a site's own (anything with `el` and `update(state, ctx)`). Moved from the Akshay Animated DSA
 Visual Lab so every site's lab shares one copy. **Every export is listed in
@@ -36,10 +36,11 @@ viz.load(t.frames);
 | `createControls`, `createCodePanel`, `createVarsPanel`, `createLegend`, `CalloutView` | its parts, for a site that lays out its own box |
 | `THEMES`, `createThemePicker` | Midnight, Graphite, Deep ocean, Cyberpunk, Synthwave, Galaxy, Spotlight, Paper, Pastel |
 | `setMotionAllowed`, `setMotion`, `currentMotion`, … | Crisp / Smooth / Bouncy; off (Smooth) until the site allows the choice |
+| `createWebcam`, `webcamStep` | the viewer's camera over the box, for teaching with the lab on screen: off until W or its button, then minimise (M) and full screen (Z); nothing recorded or uploaded |
 | `createLabShell` + `css/shell.css` | the page around the box: top bar, sidebar of groups and numbered modules, page header, cards, buttons, form controls |
 
 Keys: Space plays, ← → step, Home / End, F fullscreen, V recording frame (1080×1920), C code
-fullscreen, B code in the recording frame, H code column, I inputs, Q question, Ctrl + ← → scroll
+fullscreen, B code in the recording frame, H code column, I inputs, Q question, W webcam (then M minimise, Z full screen), Ctrl + ← → scroll
 cut-off content, ? lists them all. F keeps the code column as the window shows it; V opens with it
 hidden (only the animation) until H shows it; leaving fullscreen brings back the window's choice. I
 hides and shows the page's form (a lab's presets) in every mode: F opens with it in a bar at the
@@ -54,6 +55,9 @@ top, V and the code modes without it.
 - `createVisualizer(root, { inputs, question })`: the page's form (default: a `<form>` right before
   `root`) and its question element, which the fullscreen modes move into their own bars.
 - `setMotionAllowed(true)` shows the Motion dropdown.
+- The webcam button is in every box; `createVisualizer(root, { webcam: false })` leaves it out. The
+  page must allow the camera: a `Permissions-Policy` header with `camera=()` blocks it
+  (`camera=(self)` allows it). In the recording frame it takes the bottom half of the 9:16 frame.
 
 ## Commands
 `npm run build -w @akshayanimateddsa/lab-player` (after visual-lab: the root `npm run build` does
