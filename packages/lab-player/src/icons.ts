@@ -1,6 +1,6 @@
 /**
  * The player's icons as inline SVG strings (24×24, `currentColor`), set with `innerHTML` on its
- * buttons: playback, the view toggles, copy, the recording frame and the shortcuts list.
+ * buttons: playback, the view toggles, copy, the recording frame, the webcam and the shortcuts list.
  */
 const stroke = 'fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -22,6 +22,11 @@ export const ICONS = {
   question: `<svg viewBox="0 0 24 24" ${stroke}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M10 7.8a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><circle cx="12" cy="13.2" r=".6" fill="currentColor"/></svg>`,
   // A phone with its top half highlighted: the recording frame.
   portrait: `<svg viewBox="0 0 24 24" ${stroke}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M6.5 12h11"/><path d="M9 5.5h6v4H9z" fill="currentColor" stroke="none"/></svg>`,
+  // The webcam, and the sizes of its box (a screen with a small, a standard or a full box).
+  camera: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>`,
+  camSmall: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M15 13h4v4h-4z" fill="currentColor" stroke="none"/></svg>`,
+  camLarge: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M11 10h8v7h-8z" fill="currentColor" stroke="none"/></svg>`,
+  camFull: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M5 7h14v10H5z" fill="currentColor" stroke="none"/></svg>`,
   // A keyboard: the shortcuts list.
   keyboard: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>`,
 } as const;

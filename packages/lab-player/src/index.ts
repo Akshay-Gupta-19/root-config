@@ -3,7 +3,7 @@
  * steps as snapshot frames (`createTrace`) and `createVisualizer` plays them in a lab box: the
  * views of `@akshayanimateddsa/visual-lab` (or a site's own) in panels, the step note, Java code and
  * variables, playback controls, keyboard shortcuts, fullscreen and recording-frame modes, nine
- * colour themes and a motion setting. Styles: `css/player.css` and `css/themes.css`; the lab page
+ * colour themes, a motion setting and a webcam. Styles: `css/player.css` and `css/themes.css`; the lab page
  * frame around it (top bar, sidebar, page header, cards): `createLabShell` and `css/shell.css`.
  * Every export is listed with one line in `catalogue.json` (checked by a test).
  */
@@ -33,6 +33,8 @@ export { CalloutView, type CalloutState } from './callout-view.js';
 export { THEMES, createThemePicker, type Theme } from './themes.js';
 /** The page's motion setting (Crisp, Smooth, Bouncy) and who may change it. */
 export { currentMotion, setMotion, motionAllowed, setMotionAllowed, onMotionChange } from './motion-choice.js';
+/** The webcam over the box (W, M minimise, Z full screen): its pure state change and its DOM part. */
+export { createWebcam, webcamStep, WEBCAM_OFF, WEBCAM_SHORTCUTS, type Webcam, type WebcamState, type WebcamAction } from './webcam.js';
 /** The Motion dropdowns: in a control bar, or labelled on a page. */
 export { createMotionPicker, mountMotionSetting } from './motion-picker.js';
 /** The lab page frame: top bar and sidebar of groups and numbered modules (styles: css/shell.css). */
