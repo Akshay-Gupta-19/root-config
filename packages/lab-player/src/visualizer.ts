@@ -16,6 +16,7 @@ import { h, replayClass, richText } from '@akshayanimateddsa/visual-lab';
 import { createPlayer, type Player, type PlayerAction } from './player.js';
 import type { Frame } from './trace.js';
 import { createControls } from './controls.js';
+import { followScroll } from './follow.js';
 import { createCodePanel, type CodeMarks } from './code-panel.js';
 import { createVarsPanel } from './vars-panel.js';
 import { createCodeToggle, createFullscreenToggles, createInputsToggle, createQuestionToggle, type FullscreenMode } from './view-toggles.js';
@@ -94,6 +95,12 @@ export interface VisualizerConfig {
    * (`webcam.ts`). Default true; the camera itself stays off until the viewer turns it on.
    */
   webcam?: boolean;
+  /**
+   * How fullscreen (F) sizes the stage: 'screen' (default) shrinks it until the tallest step fits;
+   * 'width' never shrinks it, for drawings that are read (code): it scrolls, and each step scrolls to
+   * what its views mark with the class `vz-follow`. The recording frame (V) always fits the screen.
+   */
+  fit?: 'screen' | 'width';
 }
 
 /** What `load` may change besides the frames. */
@@ -136,6 +143,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     inputs = sibling instanceof HTMLElement && sibling.matches('form') ? sibling : null,
     question = null,
     webcam: withWebcam = true,
+    fit = 'screen',
   } = config;
 
   const player = createPlayer<Frame>({ interval });
@@ -192,7 +200,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   }
 
   const main = h('div', { class: 'vz-main' }, opEl, stage, legendEl, note);
-  const body = h('div', { class: 'vz-body' }, main, side);
+  const body = h('div', { class: `vz-body ${fit === 'width' ? 'is-fit-width' : ''}` }, main, side);
   const el = h('div', {
     class: `vz ${compact ? 'vz--compact' : ''}`,
     tabindex: '0',
@@ -421,6 +429,20 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     return tallest;
   }
 
+  /** Whether the stage keeps its size and scrolls now (`fit: 'width'`, in fullscreen F only). */
+  const keepsSize = (): boolean => fit === 'width' && lastMode === 'wide';
+
+  /** Scrolls the stage to what this step's views mark (`.vz-follow`), if it isn't in view. */
+  function followMarks(instant: boolean): void {
+    const origin = body.getBoundingClientRect().top - body.scrollTop;
+    const marks = [...stage.querySelectorAll('.vz-follow')].map((mark) => {
+      const { top, bottom } = mark.getBoundingClientRect();
+      return { top: top - origin, bottom: bottom - origin };
+    });
+    const top = followScroll(marks, { scroll: body.scrollTop, height: body.clientHeight });
+    body.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' });
+  }
+
   /**
    * In fullscreen, scale the stage so the tallest step of the run fits the screen. Zooming changes
    * the views' width (and so their layout), so it re-measures a few times.
@@ -433,6 +455,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
       return;
     }
     if (attempt === 0) main.style.zoom = '';
+    if (keepsSize()) return followMarks(true);
     // On narrow screens the code sits below the stage and takes a fixed share of the height.
     const below = !side.hidden && side.offsetLeft === main.offsetLeft ? side.offsetHeight : 0;
     const available = body.clientHeight - below;
@@ -459,6 +482,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
 
     if (instant) el.classList.add('is-instant');
     renderPanels(frame.state, ctx);
+    if (keepsSize()) followMarks(ctx.duration === 0);
     if (instant) {
       void el.offsetWidth; // commit the un-animated styles before transitions come back
       requestAnimationFrame(() => el.classList.remove('is-instant'));
