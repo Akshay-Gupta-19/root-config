@@ -634,6 +634,12 @@ html.vz-lock-scroll { overflow: hidden; }
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
+/* The player scrolls to each step's change itself (follow.ts); the browser's anchoring would fight it. */
+.vz-body.is-fit-width { overflow-anchor: none; }
+/* The row grows with the drawing: held to the screen's height, a centred drawing would overflow upwards,
+   where no scrolling reaches. */
+.vz.is-fullscreen:not(.is-recording) .vz-body.is-fit-width { grid-template-rows: minmax(max-content, 1fr); }
+
 /* Code + variables: a column on the right (below on narrow screens), toggled
    with the code button. It stays in view while the stage scrolls; the stage
    takes the rest of the room and fitToScreen rescales it. */
