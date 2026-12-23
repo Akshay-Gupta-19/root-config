@@ -2,7 +2,7 @@
 
 The step player for visual labs: a demo records its algorithm's steps as snapshot frames, and the
 player shows them in a lab box with the step note, Java code and variables, playback controls,
-keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes, a motion setting, a webcam and a teleprompter.
+keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes, a motion setting, a webcam, a teleprompter and a step log.
 Plain DOM, no framework. The views it plays are [`@akshayanimateddsa/visual-lab`](../visual-lab)'s,
 or a site's own (anything with `el` and `update(state, ctx)`). Moved from the Akshay Animated DSA
 Visual Lab so every site's lab shares one copy. **Every export is listed in
@@ -38,6 +38,7 @@ viz.load(t.frames);
 | `setMotionAllowed`, `setMotion`, `currentMotion`, … | Crisp / Smooth / Bouncy; off (Smooth) until the site allows the choice |
 | `createWebcam`, `webcamStep` | the viewer's camera over the box, for teaching with the lab on screen: off until W or its button, then minimise (M) and full screen (Z); nothing recorded or uploaded |
 | `createPrompter`, `placePoints`, `writePoints`, … | the teleprompter: a band above the drawing with the presenter's own points for each step (T), typed in place (E); kept in the browser, never in the recording frame |
+| `createStepLog` | the step log: which step was on screen when, for making a video of a recorded lecture; its button is `createVisualizer`'s `stepLog` option |
 | `PointsView`, `pointSteps` | a talk with no drawing: the points alone, big, one step per block of text |
 | `createLabShell` + `css/shell.css` | the page around the box: top bar, sidebar of groups and numbered modules, page header, cards, buttons, form controls |
 
@@ -67,6 +68,11 @@ top, V and the code modes without it.
   per page (`vz-points:<path>` in localStorage), under the run's name and the step's note, so they
   follow a step that moves; `load(frames, { run })` gives the run a name that outlives its title.
   Points on a step whose note was reworded show at its old number, marked amber until opened again.
+- `createVisualizer(root, { stepLog: (log) => … })` adds the "Step log" button (default: none). A click
+  starts a session, the next one (or leaving the page) ends it and calls the function with the log:
+  `startedAt` and `endedAt`, `runs` (each run's name and all its step titles) and `steps`
+  (`{ run, step, title, at }`: the run's place in `runs`, the step from 1, its pop-up's text, epoch ms),
+  the step on screen at the start first. The player sends and saves nothing: the site does what it wants with it.
 
 ## Commands
 `npm run build -w @akshayanimateddsa/lab-player` (after visual-lab: the root `npm run build` does

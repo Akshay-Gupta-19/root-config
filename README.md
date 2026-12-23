@@ -75,6 +75,9 @@ License: MIT
 _Last updated: 2026-12-23_
 
 **Recent changes**
+- `lab-player` 0.8.0: the step log (`stepLog`, off by default): a button that records which step was on screen
+  when, from its first click to its second or the page closing, and hands the log to the site's function; the
+  player sends and saves nothing. `createStepLog` is the recorder without a DOM.
 - `lab-player` 0.7.0: a teleprompter (`prompter: true`, off by default): a band above the drawing with the
   presenter's own points for each step, typed in place and kept in the browser; points follow their step
   when a run's steps change; never in the recording frame. `PointsView` shows points alone, for a talk.
@@ -92,17 +95,15 @@ _Last updated: 2026-12-23_
   focus, keystroke and finished answer so a site can animate from them; `css/form.css` (`--uf-*`
   tokens). `checkAnswers` checks the answers, also at `site-ui/form-check` for servers. Taken from
   the DSA site's registration form.
-- `lab-player` 0.4.0: fullscreen (F) keeps the code column as the window shows it (H hides it); the
-  page frame's controls get a compact look in the fullscreen bar.
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.6.1 (0.7.0 publishes on merge), `docs-check` 0.1.3, `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.7.0 (0.8.0 publishes on merge), `docs-check` 0.1.3, `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
 
 **Next steps**
-- `akshay-website` moves to `lab-player` 0.7.0 and turns the teleprompter on in every lab.
+- `akshay-website` moves to `lab-player` 0.8.0 and turns the step log on in every lab.
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
 - Other sites' labs build on `visual-lab` and `lab-player`; other generic site parts go into `site-ui`.
