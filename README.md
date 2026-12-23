@@ -100,12 +100,11 @@ _Last updated: 2026-12-23_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.8.0 (0.8.1 publishes on merge), `docs-check` 0.1.3, `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.8.1, `docs-check` 0.1.3, `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
 
 **Next steps**
-- `akshay-website`'s clean code lab moves to `lab-player` 0.8.1.
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
 - Other sites' labs build on `visual-lab` and `lab-player`; other generic site parts go into `site-ui`.
