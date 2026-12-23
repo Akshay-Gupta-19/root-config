@@ -206,6 +206,7 @@
   transition: border-color 0.3s, background 0.3s;
 }
 
+.vz-note[hidden] { display: none; }
 .vz-note[data-tone="success"] { --note: var(--green); }
 .vz-note[data-tone="warn"] { --note: var(--amber); }
 .vz-note[data-tone="error"] { --note: var(--red); }
@@ -858,6 +859,97 @@ html.vz-lock-scroll { overflow: hidden; }
   width: 100%;
   height: 100%;
 }
+
+/* ---------- Teleprompter (src/prompter.ts) ----------
+   A band across the top with the presenter's points for this step. One height for the whole run, so
+   the drawing never jumps (the points shrink to fit: prompter.ts); taller only while the text box is
+   open. Never in the recording frame. */
+.vz-prompter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 84px;
+  padding: 8px clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  cursor: text;
+}
+.vz-prompter.is-editing { height: auto; }
+.vz-prompter[hidden], .vz-prompter > [hidden] { display: none; }
+.vz.is-recording .vz-prompter,
+.vz.is-recording [data-tool="prompter"] { display: none; }
+
+.vz-prompter-points {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.1em 1.1em;
+  width: 100%;
+  height: 68px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  font: 700 40px/1.15 var(--font-display);
+  color: var(--text);
+}
+.vz-prompter-points li { min-width: 0; overflow-wrap: anywhere; }
+.vz-prompter-points li::before,
+.vz-points li::before {
+  content: "";
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--cyan);
+  vertical-align: 0.18em;
+}
+.vz-prompter.is-moved .vz-prompter-points li::before { background: var(--amber); }
+.vz-prompter-hint {
+  position: absolute;
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+.vz-prompter-status {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  margin: 0;
+  font: 600 0.74rem var(--font-mono, monospace);
+  color: var(--amber);
+}
+.vz-prompter-input {
+  box-sizing: border-box;
+  width: min(100%, 760px);
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 1.2rem/1.4 var(--font-display);
+  resize: vertical;
+}
+
+/* ---------- Points alone (PointsView): a talk with no drawing ----------
+   Sized from the screen, not the panel, so fullscreen's fit can still shrink a long list. */
+.vz-points {
+  display: grid;
+  justify-content: center;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0.2em 0;
+  list-style: none;
+  font: 700 clamp(28px, 4.4vw, 72px)/1.12 var(--font-display);
+  color: var(--text);
+}
+.vz-points li { overflow-wrap: anywhere; }
+.vz.is-fullscreen .vz-points { font-size: clamp(36px, 7.6vw, 130px); }
+.vz.is-recording .vz-points { font-size: calc(var(--frame-w) * 0.105); }
+.vz.is-fullscreen .vz-panel:has(> .vz-points) { border-color: transparent; background: none; }
 
 /* Code in the recording frame (B): the code panel fills the frame. */
 .vz.is-recording.is-code-view .vz-side {

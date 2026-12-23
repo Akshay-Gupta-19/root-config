@@ -27,7 +27,9 @@ this package never draws a data structure.
 - Generic only: no site's routes, auth, prices, demo copy or brand. Site-specific behaviour is an
   option the site passes: the inputs form and question (`createVisualizer`), who may change the
   motion (`setMotionAllowed`, off by default), whether the box has a webcam (`webcam: false`; the
-  camera stays off until the viewer turns it on, and nothing is recorded or sent), the watermark text (`--vz-watermark-text`), and the
+  camera stays off until the viewer turns it on, and nothing is recorded or sent), whether it has the
+  teleprompter (`prompter: true`; only the viewer writes points, kept in their browser, and it never
+  shows in the recording frame), the watermark text (`--vz-watermark-text`), and the
   styling of the site's own form controls inside `.vz-fs-inputs` / `.vz-fs-question` (the page
   frame's controls, `css/shell.css`, carry their compact fullscreen look themselves).
 - Nothing touches the DOM at import time (`test/catalogue.test.js` imports the package in Node). The
@@ -49,11 +51,11 @@ this package never draws a data structure.
 - Depends on visual-lab by its published name, so the root `npm run build` builds visual-lab first.
   A site without a build step copies `dist/` (and `css/`) of both packages and rewrites the bare
   `@akshayanimateddsa/visual-lab` import to the copied path when copying.
-- Storage keys (`vz-theme`, `vz-motion`, `vz-code-size`) and the events `vz-*-change` are shared by
+- Storage keys (`vz-theme`, `vz-motion`, `vz-code-size`, `vz-prompter`; `vz-points:<path>` is one page's) and the events `vz-*-change` are shared by
   every visualizer on a page: one choice applies to all of them.
 
 ## Testing
 `npm test -w @akshayanimateddsa/lab-player`: the engine (snapshots, carry-over, seeking, playback on
-a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the Java highlighter. The
+a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the teleprompter's points, the Java highlighter. The
 box itself needs a browser: check a change in a site's page that uses every part (a showcase page
 and the site's browser tests of the lab) before releasing it.

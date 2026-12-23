@@ -2,7 +2,7 @@
  * Mounts a complete step-by-step visualization in `root`: header, a stage of panels (each a view
  * with `el` and `update(state, ctx)`, getting `frame.state[key]`), the operation pop-up, legend,
  * step note, optional code + variables column, and the playback bar with its tools (theme, motion,
- * view toggles, fullscreen modes, webcam, shortcuts). The whole player in one call:
+ * view toggles, fullscreen modes, webcam, teleprompter, shortcuts). The whole player in one call:
  *
  *   const viz = createVisualizer(root, { title, legend, panels: [{ key: 'arr', component: new ArrayView() }], code });
  *   viz.load(trace.frames);
@@ -27,6 +27,7 @@ import { createShortcutsHelp } from './shortcuts.js';
 import { isMac, isScrollKey, scrollCropped } from './scroll-keys.js';
 import { createLegend, type LegendItem } from './legend.js';
 import { createWebcam, WEBCAM_SHORTCUTS } from './webcam.js';
+import { createPrompter, PROMPTER_SHORTCUTS } from './prompter.js';
 
 const BASE_TRANSITION_MS = 650;
 const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +97,11 @@ export interface VisualizerConfig {
    */
   webcam?: boolean;
   /**
+   * The teleprompter (T): a band with the viewer's own points for each step, typed on the page and
+   * kept in the browser (`prompter.ts`). Default false.
+   */
+  prompter?: boolean;
+  /**
    * How fullscreen (F) sizes the stage: 'screen' (default) shrinks it until the tallest step fits;
    * 'width' never shrinks it, for drawings that are read (code): it scrolls, and each step scrolls to
    * what its views mark with the class `vz-follow`. The recording frame (V) always fits the screen.
@@ -117,6 +123,8 @@ export interface LoadOptions {
   marks?: CodeMarks;
   /** The run's call ("minEatingSpeed([3, 6, 7, 11], 8)"), popped up for every step without its own `op`. */
   op?: string | null;
+  /** A name for this run that stays when its title changes: what the teleprompter's points are kept under (default: the title). */
+  run?: string;
 }
 
 export interface Visualizer {
@@ -143,6 +151,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     inputs = sibling instanceof HTMLElement && sibling.matches('form') ? sibling : null,
     question = null,
     webcam: withWebcam = true,
+    prompter: withPrompter = false,
     fit = 'screen',
   } = config;
 
@@ -204,7 +213,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   const el = h('div', {
     class: `vz ${compact ? 'vz--compact' : ''}`,
     tabindex: '0',
-    'aria-label': 'Algorithm visualization. Space plays, arrow keys step, Control with an arrow scrolls cut-off content sideways, F fullscreen, V recording frame, C code fullscreen, H shows or hides the code, I inputs, Q question in fullscreen, W webcam, question mark lists every shortcut.',
+    'aria-label': `Algorithm visualization. Space plays, arrow keys step, Control with an arrow scrolls cut-off content sideways, F fullscreen, V recording frame, C code fullscreen, H shows or hides the code, I inputs, Q question in fullscreen, W webcam, ${withPrompter ? 'T teleprompter, ' : ''}question mark lists every shortcut.`,
   });
 
   // The side column shows when it has content and the viewer has not hidden it (code fullscreen
@@ -304,6 +313,8 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   questionToggle.hidden = true; // only in fullscreen, and only with a question
   // The viewer's camera over the box, for teaching with the lab on screen (webcam.ts).
   const webcam = withWebcam ? createWebcam(el, () => setTimeout(fitToScreen, 80)) : null;
+  // The viewer's own points for each step, above the drawing (prompter.ts).
+  const prompter = withPrompter ? createPrompter(el, { onResize: () => setTimeout(fitToScreen, 80), onEdit: () => player.pause() }) : null;
   const mac = isMac();
   // "?" lists every key below; keep it in step when a key is added.
   const shortcuts = createShortcutsHelp(el, () => [
@@ -338,11 +349,12 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
       ],
     },
     ...(webcam && !webcam.tools.hidden ? [{ title: 'Webcam', keys: WEBCAM_SHORTCUTS }] : []),
+    ...(prompter && !el.classList.contains('is-recording') ? [{ title: 'Teleprompter', keys: PROMPTER_SHORTCUTS }] : []),
   ]);
   const controls = createControls(player as Player<unknown>, [
-    ...(webcam ? [webcam.tools] : []), createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
+    ...(webcam ? [webcam.tools] : []), ...(prompter ? [prompter.button] : []), createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
   ]);
-  frameEl.append(fsBar, fsQuestion, fsInputs, body, controls);
+  frameEl.append(fsBar, ...(prompter ? [prompter.band] : []), fsQuestion, fsInputs, body, controls);
   if (webcam) {
     frameEl.append(webcam.camera);
     webcam.attach(controls);
@@ -480,6 +492,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     if (!frame) return;
     const ctx: RenderContext = { duration: instant ? 0 : duration, instant, direction, index };
 
+    prompter?.show(index);
     if (instant) el.classList.add('is-instant');
     renderPanels(frame.state, ctx);
     if (keepsSize()) followMarks(ctx.duration === 0);
@@ -513,6 +526,10 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     if ((event.key === 'i' || event.key === 'I') && inputs) return inputsToggle.click();
     if ((event.key === 'q' || event.key === 'Q') && !questionToggle.hidden) return questionToggle.click();
     if (webcam?.handleKey(event.key)) return;
+    if (prompter?.handleKey(event.key)) {
+      event.preventDefault(); // E opens the text box: the letter must not land in it
+      return;
+    }
     const action = KEYS[event.key];
     if (!action) return;
     event.preventDefault();
@@ -530,6 +547,8 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
       runOp = opts.op ?? null;
       shownOp = null;
       opEl.hidden = !newFrames.some((f) => opOf(f));
+      note.hidden = !newFrames.some((f) => f.note); // a talk's steps have no notes
+      prompter?.load(opts.run ?? opts.title ?? title, newFrames.map((f) => f.note));
       if (opts.code !== undefined) setCode(opts.code, opts.codeTitle);
       if (opts.code !== undefined || opts.marks !== undefined) codePanel.mark(opts.marks);
       player.load(newFrames);
