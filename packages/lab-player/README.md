@@ -2,7 +2,7 @@
 
 The step player for visual labs: a demo records its algorithm's steps as snapshot frames, and the
 player shows them in a lab box with the step note, Java code and variables, playback controls,
-keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes, a motion setting and a webcam.
+keyboard shortcuts, fullscreen and recording-frame modes, nine colour themes, a motion setting, a webcam and a teleprompter.
 Plain DOM, no framework. The views it plays are [`@akshayanimateddsa/visual-lab`](../visual-lab)'s,
 or a site's own (anything with `el` and `update(state, ctx)`). Moved from the Akshay Animated DSA
 Visual Lab so every site's lab shares one copy. **Every export is listed in
@@ -37,10 +37,12 @@ viz.load(t.frames);
 | `THEMES`, `createThemePicker` | Midnight, Graphite, Deep ocean, Cyberpunk, Synthwave, Galaxy, Spotlight, Paper, Pastel |
 | `setMotionAllowed`, `setMotion`, `currentMotion`, … | Crisp / Smooth / Bouncy; off (Smooth) until the site allows the choice |
 | `createWebcam`, `webcamStep` | the viewer's camera over the box, for teaching with the lab on screen: off until W or its button, then minimise (M) and full screen (Z); nothing recorded or uploaded |
+| `createPrompter`, `placePoints`, `writePoints`, … | the teleprompter: a band above the drawing with the presenter's own points for each step (T), typed in place (E); kept in the browser, never in the recording frame |
+| `PointsView`, `pointSteps` | a talk with no drawing: the points alone, big, one step per block of text |
 | `createLabShell` + `css/shell.css` | the page around the box: top bar, sidebar of groups and numbered modules, page header, cards, buttons, form controls |
 
 Keys: Space plays, ← → step, Home / End, F fullscreen, V recording frame (1080×1920), C code
-fullscreen, B code in the recording frame, H code column, I inputs, Q question, W webcam (then M minimise, Z full screen), Ctrl + ← → scroll
+fullscreen, B code in the recording frame, H code column, I inputs, Q question, W webcam (then M minimise, Z full screen), T teleprompter (then E edits this step's points), Ctrl + ← → scroll
 cut-off content, ? lists them all. F keeps the code column as the window shows it; V opens with it
 hidden (only the animation) until H shows it; leaving fullscreen brings back the window's choice. I
 hides and shows the page's form (a lab's presets) in every mode: F opens with it in a bar at the
@@ -61,6 +63,10 @@ top, V and the code modes without it.
 - The webcam button is in every box; `createVisualizer(root, { webcam: false })` leaves it out. The
   page must allow the camera: a `Permissions-Policy` header with `camera=()` blocks it
   (`camera=(self)` allows it). In the recording frame it takes the bottom half of the 9:16 frame.
+- `createVisualizer(root, { prompter: true })` adds the teleprompter (default: none). Points are kept
+  per page (`vz-points:<path>` in localStorage), under the run's name and the step's note, so they
+  follow a step that moves; `load(frames, { run })` gives the run a name that outlives its title.
+  Points on a step whose note was reworded show at its old number, marked amber until opened again.
 
 ## Commands
 `npm run build -w @akshayanimateddsa/lab-player` (after visual-lab: the root `npm run build` does

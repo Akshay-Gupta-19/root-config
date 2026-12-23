@@ -1,6 +1,6 @@
 /**
  * The player's icons as inline SVG strings (24×24, `currentColor`), set with `innerHTML` on its
- * buttons: playback, the view toggles, copy, the recording frame, the webcam and the shortcuts list.
+ * buttons: playback, the view toggles, copy, the recording frame, the webcam, the teleprompter and the shortcuts list.
  */
 const stroke = 'fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -27,6 +27,8 @@ export const ICONS = {
   camSmall: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M15 13h4v4h-4z" fill="currentColor" stroke="none"/></svg>`,
   camLarge: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M11 10h8v7h-8z" fill="currentColor" stroke="none"/></svg>`,
   camFull: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M5 7h14v10H5z" fill="currentColor" stroke="none"/></svg>`,
+  // A screen with a short list on it: the teleprompter.
+  prompter: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 9.5h.01M7 14.5h.01M11 9.5h6.5M11 14.5h4"/></svg>`,
   // A keyboard: the shortcuts list.
   keyboard: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>`,
 } as const;
