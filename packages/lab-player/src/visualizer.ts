@@ -2,7 +2,7 @@
  * Mounts a complete step-by-step visualization in `root`: header, a stage of panels (each a view
  * with `el` and `update(state, ctx)`, getting `frame.state[key]`), the operation pop-up, legend,
  * step note, optional code + variables column, and the playback bar with its tools (theme, motion,
- * view toggles, fullscreen modes, webcam, teleprompter, shortcuts). The whole player in one call:
+ * view toggles, fullscreen modes, webcam, teleprompter, step log, shortcuts). The whole player in one call:
  *
  *   const viz = createVisualizer(root, { title, legend, panels: [{ key: 'arr', component: new ArrayView() }], code });
  *   viz.load(trace.frames);
@@ -28,6 +28,7 @@ import { isMac, isScrollKey, scrollCropped } from './scroll-keys.js';
 import { createLegend, type LegendItem } from './legend.js';
 import { createWebcam, WEBCAM_SHORTCUTS } from './webcam.js';
 import { createPrompter, PROMPTER_SHORTCUTS } from './prompter.js';
+import { createStepLog, createStepLogButton, type StepLog } from './step-log.js';
 
 const BASE_TRANSITION_MS = 650;
 const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,6 +103,12 @@ export interface VisualizerConfig {
    */
   prompter?: boolean;
   /**
+   * The step log: a button that records which step was on screen when, from its first click to its
+   * second, and hands the log to this function (`step-log.ts`). Nothing is sent or saved by the player.
+   * Default: none, no button.
+   */
+  stepLog?: (log: StepLog) => void;
+  /**
    * How fullscreen (F) sizes the stage: 'screen' (default) shrinks it until the tallest step fits;
    * 'width' never shrinks it, for drawings that are read (code): it scrolls, and each step scrolls to
    * what its views mark with the class `vz-follow`. The recording frame (V) always fits the screen.
@@ -123,7 +130,7 @@ export interface LoadOptions {
   marks?: CodeMarks;
   /** The run's call ("minEatingSpeed([3, 6, 7, 11], 8)"), popped up for every step without its own `op`. */
   op?: string | null;
-  /** A name for this run that stays when its title changes: what the teleprompter's points are kept under (default: the title). */
+  /** A name for this run that stays when its title changes: what the teleprompter's points are kept under and the step log calls it (default: the title). */
   run?: string;
 }
 
@@ -152,6 +159,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     question = null,
     webcam: withWebcam = true,
     prompter: withPrompter = false,
+    stepLog: onStepLog,
     fit = 'screen',
   } = config;
 
@@ -315,6 +323,9 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   const webcam = withWebcam ? createWebcam(el, () => setTimeout(fitToScreen, 80)) : null;
   // The viewer's own points for each step, above the drawing (prompter.ts).
   const prompter = withPrompter ? createPrompter(el, { onResize: () => setTimeout(fitToScreen, 80), onEdit: () => player.pause() }) : null;
+  // Which step was on screen when, for a lecture's video (step-log.ts).
+  const recorder = onStepLog ? createStepLog() : null;
+  const logButton = recorder && onStepLog ? createStepLogButton(recorder, onStepLog) : null;
   const mac = isMac();
   // "?" lists every key below; keep it in step when a key is added.
   const shortcuts = createShortcutsHelp(el, () => [
@@ -352,7 +363,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     ...(prompter && !el.classList.contains('is-recording') ? [{ title: 'Teleprompter', keys: PROMPTER_SHORTCUTS }] : []),
   ]);
   const controls = createControls(player as Player<unknown>, [
-    ...(webcam ? [webcam.tools] : []), ...(prompter ? [prompter.button] : []), createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
+    ...(webcam ? [webcam.tools] : []), ...(prompter ? [prompter.button] : []), ...(logButton ? [logButton.el] : []), createThemePicker(el), createMotionPicker(), codeToggle, inputsToggle, questionToggle, fullscreenToggle, recordingToggle, shortcuts.button,
   ]);
   frameEl.append(fsBar, ...(prompter ? [prompter.band] : []), fsQuestion, fsInputs, body, controls);
   if (webcam) {
@@ -493,6 +504,8 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
     const ctx: RenderContext = { duration: instant ? 0 : duration, instant, direction, index };
 
     prompter?.show(index);
+    recorder?.show(index);
+    logButton?.update();
     if (instant) el.classList.add('is-instant');
     renderPanels(frame.state, ctx);
     if (keepsSize()) followMarks(ctx.duration === 0);
@@ -548,7 +561,9 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
       shownOp = null;
       opEl.hidden = !newFrames.some((f) => opOf(f));
       note.hidden = !newFrames.some((f) => f.note); // a talk's steps have no notes
-      prompter?.load(opts.run ?? opts.title ?? title, newFrames.map((f) => f.note));
+      const run = opts.run ?? opts.title ?? title;
+      prompter?.load(run, newFrames.map((f) => f.note));
+      recorder?.load(run, newFrames.map((f) => opOf(f) ?? ''));
       if (opts.code !== undefined) setCode(opts.code, opts.codeTitle);
       if (opts.code !== undefined || opts.marks !== undefined) codePanel.mark(opts.marks);
       player.load(newFrames);

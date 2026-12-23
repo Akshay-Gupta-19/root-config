@@ -24,6 +24,7 @@
     "pointSteps": "A talk's steps from one text: a blank line starts the next step's points.",
     "placePoints": "Which step of a run each saved point shows on: its step's note, else its old number, marked moved.",
     "writePoints": "The saved points with one step's text replaced, or removed when empty.",
+    "createStepLog": "Records which step was on screen when, from start to stop, with no DOM; createVisualizer's stepLog option adds its button and hands over the finished log.",
     "CalloutView": "A view: a highlighted message block in the stage (title, text, tone) that flashes when it changes; optional placeholder."
   },
   "settings": {
@@ -38,7 +39,7 @@
     "mountMotionSetting": "A labelled Motion dropdown placed in a page element; hidden while the choice is off."
   },
   "css": {
-    "css/player.css": "The player box (.vz-*): layout, controls, code and variables panels, legend, step note, operation pop-up, callout (.co), webcam box (.vz-cam), teleprompter band (.vz-prompter), big points (.vz-points), shortcuts list, fullscreen and recording-frame modes, phone layout, syntax colours; .vz-detail text hidden in fullscreen.",
+    "css/player.css": "The player box (.vz-*): layout, controls, code and variables panels, legend, step note, operation pop-up, callout (.co), webcam box (.vz-cam), teleprompter band (.vz-prompter), step log button (.vz-log), big points (.vz-points), shortcuts list, fullscreen and recording-frame modes, phone layout, syntax colours; .vz-detail text hidden in fullscreen.",
     "css/themes.css": "The nine themes: .vz holds Midnight's box tokens, each .vz[data-theme] block overrides the colours (palette, syntax, box, views).",
     "css/shell.css": "The lab page frame and page styles: top bar, sidebar, page header (.lib-hero, .eyebrow, .gradient-text), sections, cards, lab-home stage cards, buttons, form controls; accent via --lab-accent."
   },

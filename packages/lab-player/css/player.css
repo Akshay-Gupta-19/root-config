@@ -486,6 +486,13 @@
   color: var(--cyan);
 }
 
+/* The step log's button (step-log.ts): wider while it runs, for the number of steps logged, its dot red. */
+.vz .vz-log { width: auto; min-width: 40px; padding: 0 9px; grid-auto-flow: column; gap: 6px; }
+.vz-log-count { font: 600 0.8rem var(--font-mono, monospace); }
+.vz-log-count:empty { display: none; }
+.vz-log-dot { opacity: 0; }
+.vz-log[aria-pressed="true"] .vz-log-dot { opacity: 1; color: var(--red); }
+
 /* ---------- Keyboard shortcuts overlay ("?", ui/shortcuts.js) ---------- */
 .vz-keys {
   padding: 0;
@@ -779,6 +786,7 @@ html.vz-lock-scroll { overflow: hidden; }
 .vz.is-recording .vz-controls { gap: 6px 8px; padding: 8px 10px; }
 .vz.is-recording .vz-btn { width: 32px; height: 32px; border-radius: 8px; }
 .vz.is-recording .vz-btn--play { width: 40px; }
+.vz.is-recording .vz-log { width: auto; min-width: 32px; padding: 0 7px; }
 .vz.is-recording .vz-btn svg { width: 15px; height: 15px; }
 .vz.is-recording .vz-tools { padding-left: 0; border-left: 0; gap: 4px; }
 .vz.is-recording .vz-speed-wrap > span,

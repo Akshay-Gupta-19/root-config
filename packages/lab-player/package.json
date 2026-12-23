@@ -1,7 +1,7 @@
 {
   "name": "@akshayanimateddsa/lab-player",
-  "version": "0.7.0",
-  "description": "The step player for visual labs: records an algorithm's steps as snapshot frames and plays them in a lab box with controls, code and variables panels, keyboard shortcuts, fullscreen modes, nine colour themes, a motion setting, a webcam and a teleprompter. Plain DOM, no framework.",
+  "version": "0.8.0",
+  "description": "The step player for visual labs: records an algorithm's steps as snapshot frames and plays them in a lab box with controls, code and variables panels, keyboard shortcuts, fullscreen modes, nine colour themes, a motion setting, a webcam, a teleprompter and a step log. Plain DOM, no framework.",
   "license": "MIT",
   "type": "module",
   "repository": {

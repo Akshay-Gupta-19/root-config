@@ -3,7 +3,7 @@
  * steps as snapshot frames (`createTrace`) and `createVisualizer` plays them in a lab box: the
  * views of `@akshayanimateddsa/visual-lab` (or a site's own) in panels, the step note, Java code and
  * variables, playback controls, keyboard shortcuts, fullscreen and recording-frame modes, nine
- * colour themes, a motion setting, a webcam and a teleprompter. Styles: `css/player.css` and `css/themes.css`; the lab page
+ * colour themes, a motion setting, a webcam, a teleprompter and a step log. Styles: `css/player.css` and `css/themes.css`; the lab page
  * frame around it (top bar, sidebar, page header, cards): `createLabShell` and `css/shell.css`.
  * Every export is listed with one line in `catalogue.json` (checked by a test).
  */
@@ -43,6 +43,8 @@ export { createPrompter, PROMPTER_SHORTCUTS, type Prompter } from './prompter.js
 export { pointLines, pointSteps, placePoints, writePoints, type StepPoints, type PlacedPoints } from './points.js';
 /** A presenter's points alone, big: the drawing of a lab with no algorithm. */
 export { PointsView, type PointsState } from './points-view.js';
+/** The step log without a DOM: which step was on screen when, from start to stop (`createVisualizer`'s `stepLog` adds its button). */
+export { createStepLog, type StepLog, type StepLogEntry, type StepLogRecorder } from './step-log.js';
 /** The Motion dropdowns: in a control bar, or labelled on a page. */
 export { createMotionPicker, mountMotionSetting } from './motion-picker.js';
 /** The lab page frame: top bar and sidebar of groups and numbered modules (styles: css/shell.css). */
