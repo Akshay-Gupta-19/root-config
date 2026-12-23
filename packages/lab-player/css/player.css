@@ -686,6 +686,9 @@ html.vz-lock-scroll { overflow: hidden; }
   padding: clamp(16px, 3vw, 40px) max(clamp(16px, 3vw, 40px), (100% - 1400px) / 2);
 }
 
+/* A drawing that is read (`fit: 'width'`) takes the whole width of the screen, whatever its size. */
+.vz.is-fullscreen:not(.is-recording) .vz-body.is-fit-width .vz-main { padding-inline: 16px; }
+
 .vz.is-fullscreen .vz-stage { gap: 18px; }
 .vz.is-fullscreen .nl { max-height: 48vh !important; }
 .vz.is-fullscreen .vz-stage:has(> .vz-panel:only-child) .nl { max-height: 78vh !important; }

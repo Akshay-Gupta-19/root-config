@@ -57,9 +57,9 @@ top, V and the code modes without it.
   across the animation; unset, there is none.
 - `createVisualizer(root, { inputs, question })`: the page's form (default: a `<form>` right before
   `root`) and its question element, which the fullscreen modes move into their own bars.
-- `createVisualizer(root, { fit: 'width' })`: fullscreen (F) keeps the stage's size and scrolls, for
-  drawings that are read, such as code; each step scrolls to what a view marks with the class
-  `vz-follow`. Default `'screen'`: the stage shrinks until the tallest step fits.
+- `createVisualizer(root, { fit: 'width' })`: fullscreen (F) keeps the stage's size and scrolls, on
+  the whole width of the screen, for drawings that are read, such as code; each step scrolls to what a
+  view marks with the class `vz-follow`. Default `'screen'`: the stage shrinks until the tallest step fits.
 - `setMotionAllowed(true)` shows the Motion dropdown.
 - The webcam button is in every box; `createVisualizer(root, { webcam: false })` leaves it out. The
   page must allow the camera: a `Permissions-Policy` header with `camera=()` blocks it
