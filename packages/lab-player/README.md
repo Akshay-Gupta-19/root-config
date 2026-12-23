@@ -33,7 +33,7 @@ viz.load(t.frames);
 | `createTrace` | records frames: `step(note, { line, vars, tone, op, ...panelStates })` |
 | `createPlayer` | play, pause, step, seek, speed over the frames (no DOM) |
 | `createVisualizer` | the whole box; `load(frames, { title, code, legend, marks, op, ... })` swaps the run |
-| `createControls`, `createCodePanel`, `createVarsPanel`, `createLegend`, `CalloutView` | its parts, for a site that lays out its own box |
+| `createControls`, `createCodePanel`, `createCopyButton`, `createVarsPanel`, `createLegend`, `CalloutView` | its parts, for a site that lays out its own box or a view that draws code itself |
 | `THEMES`, `createThemePicker` | Midnight, Graphite, Deep ocean, Cyberpunk, Synthwave, Galaxy, Spotlight, Paper, Pastel |
 | `setMotionAllowed`, `setMotion`, `currentMotion`, … | Crisp / Smooth / Bouncy; off (Smooth) until the site allows the choice |
 | `createWebcam`, `webcamStep` | the viewer's camera over the box, for teaching with the lab on screen: off until W or its button, then minimise (M) and full screen (Z); nothing recorded or uploaded |

@@ -21,6 +21,8 @@ export { createPlayer, SPEEDS, type Player, type PlayerEvent, type FrameEvent, t
 export { createControls } from './controls.js';
 /** The code panel: Java with the step's lines highlighted, copy button, text size. */
 export { createCodePanel, type CodePanel, type CodeMarks } from './code-panel.js';
+/** A button that copies code, for a view that draws its code itself (the code panel has one). */
+export { createCopyButton } from './copy-button.js';
 /** The variables panel, marking what changed since the previous frame. */
 export { createVarsPanel, type VarsPanel } from './vars-panel.js';
 /** One line of Java as highlighted HTML. */

@@ -5,8 +5,8 @@
  * code). The visualizer adds its code fullscreen buttons to the header with `addTool`.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
+import { createCopyButton } from './copy-button.js';
 import { highlightJava } from './java.js';
-import { ICONS } from './icons.js';
 
 /** Code text sizes for the dropdown; the first is the default. */
 const CODE_SIZES = [
@@ -52,53 +52,6 @@ function createSizePicker(target: HTMLElement): HTMLSelectElement {
   document.addEventListener(SIZE_EVENT, (event) => apply((event as CustomEvent<string>).detail));
   apply(savedSize());
   return select;
-}
-
-/** Puts `text` on the clipboard; resolves to whether it worked. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // No Clipboard API (or it was refused): copy through a hidden textarea instead.
-    const area = h('textarea', { readonly: '', style: 'position:fixed;opacity:0' });
-    area.value = text;
-    document.body.append(area);
-    area.select();
-    let copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch {
-      /* not supported either */
-    }
-    area.remove();
-    return copied;
-  }
-}
-
-/** A button that copies the panel's code; its icon turns into a tick for a moment once copied. */
-function createCopyButton(getText: () => string): HTMLButtonElement {
-  const label = 'Copy code';
-  const btn = h('button', { class: 'vz-code-btn', type: 'button', 'aria-label': label, title: label });
-  btn.dataset['tool'] = 'copy-code';
-  btn.innerHTML = ICONS.copy;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  btn.addEventListener('click', () => {
-    void copyText(getText()).then((copied) => {
-      clearTimeout(timer);
-      btn.innerHTML = copied ? ICONS.check : ICONS.copy;
-      btn.classList.toggle('is-done', copied);
-      btn.title = copied ? 'Copied' : "Couldn't copy";
-      btn.setAttribute('aria-label', btn.title);
-      timer = setTimeout(() => {
-        btn.innerHTML = ICONS.copy;
-        btn.classList.remove('is-done');
-        btn.title = label;
-        btn.setAttribute('aria-label', label);
-      }, 1500);
-    });
-  });
-  return btn;
 }
 
 /** Lines to mark for a whole run: `bug` red, `fix` green (1-based). */
