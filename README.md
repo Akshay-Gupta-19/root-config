@@ -12,7 +12,7 @@ Public collection of shared npm packages for the workspace, published under `@ak
 - [`@akshayanimateddsa/site-ui`](packages/site-ui/README.md): generic site components: an
   Outlook-style calendar (day, week, month) with 1:1 session booking, a modal dialog, an animated
   form, and the pure date, slot and answer-check maths behind them; themed with CSS variables.
-Technical rules and the release process for agents: [`AGENT.md`](AGENT.md) (loaded by `CLAUDE.md`).
+Technical rules and the release process for agents: [`AGENT.md`](AGENT.md) (loaded by `CLAUDE.md` and `AGENTS.md`).
 
 | File | Purpose |
 | --- | --- |
@@ -72,9 +72,10 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 **Recent changes**
+- `AGENTS.md` in the root loads `AGENT.md` for agents that read that file name (Antigravity).
 - `lab-player` 0.8.1: `fit: 'width'` uses the whole width of the screen in fullscreen (F); the 1400px cap stays
   for every other drawing.
 - `lab-player` 0.8.0: the step log (`stepLog`, off by default): a button that records which step was on screen
