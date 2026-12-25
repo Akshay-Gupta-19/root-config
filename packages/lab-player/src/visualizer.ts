@@ -99,9 +99,10 @@ export interface VisualizerConfig {
   webcam?: boolean;
   /**
    * The teleprompter (T): a band with the viewer's own points for each step, typed on the page and
-   * kept in the browser (`prompter.ts`). Default false.
+   * kept in the browser (`prompter.ts`). `{ open: true }` shows the band until the viewer hides it, for a
+   * page made to be presented; a step's `prompt` (`trace.ts`) gives it points to start with. Default false.
    */
-  prompter?: boolean;
+  prompter?: boolean | { open?: boolean };
   /**
    * The step log: a button that records which step was on screen when, from its first click to its
    * second, and hands the log to this function (`step-log.ts`). Nothing is sent or saved by the player.
@@ -322,7 +323,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
   // The viewer's camera over the box, for teaching with the lab on screen (webcam.ts).
   const webcam = withWebcam ? createWebcam(el, () => setTimeout(fitToScreen, 80)) : null;
   // The viewer's own points for each step, above the drawing (prompter.ts).
-  const prompter = withPrompter ? createPrompter(el, { onResize: () => setTimeout(fitToScreen, 80), onEdit: () => player.pause() }) : null;
+  const prompter = withPrompter ? createPrompter(el, { onResize: () => setTimeout(fitToScreen, 80), onEdit: () => player.pause(), open: typeof withPrompter === 'object' && Boolean(withPrompter.open) }) : null;
   // Which step was on screen when, for a lecture's video (step-log.ts).
   const recorder = onStepLog ? createStepLog() : null;
   const logButton = recorder && onStepLog ? createStepLogButton(recorder, onStepLog) : null;
@@ -562,7 +563,7 @@ export function createVisualizer(root: HTMLElement, config: VisualizerConfig): V
       opEl.hidden = !newFrames.some((f) => opOf(f));
       note.hidden = !newFrames.some((f) => f.note); // a talk's steps have no notes
       const run = opts.run ?? opts.title ?? title;
-      prompter?.load(run, newFrames.map((f) => f.note));
+      prompter?.load(run, newFrames.map((f) => f.note), newFrames.map((f) => f.prompt));
       recorder?.load(run, newFrames.map((f) => opOf(f) ?? ''));
       if (opts.code !== undefined) setCode(opts.code, opts.codeTitle);
       if (opts.code !== undefined || opts.marks !== undefined) codePanel.mark(opts.marks);

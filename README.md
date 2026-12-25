@@ -75,6 +75,8 @@ License: MIT
 _Last updated: 2026-12-25_
 
 **Recent changes**
+- `lab-player` 0.9.0: a step can bring points for the teleprompter (`prompt`), shown until the viewer writes others
+  there; `prompter: { open: true }` opens a page with the band shown. Nothing changes for a site that uses neither.
 - Rule files are named `AGENTS.md` (were `AGENT.md`), the name coding agents load by themselves; `CLAUDE.md`
   loads each for Claude.
 - `docs-check` 0.2.0 (breaking): it checks `AGENTS.md` files instead of `AGENT.md`, and reports any file still
@@ -104,7 +106,7 @@ _Last updated: 2026-12-25_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.8.1, `docs-check` 0.2.0, `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.9.0, `docs-check` 0.2.0, `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
