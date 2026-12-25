@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-Read [`AGENT.md`](AGENT.md) before doing anything in this repo and follow its rule tree.
+Read [`AGENTS.md`](AGENTS.md) before doing anything in this repo and follow its rule tree.
 
-@AGENT.md
+@AGENTS.md

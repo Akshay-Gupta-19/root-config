@@ -1,6 +1,6 @@
-# AGENT.md — packages/lab-player (`@akshayanimateddsa/lab-player`)
+# AGENTS.md — packages/lab-player (`@akshayanimateddsa/lab-player`)
 
-Read the root [`../../AGENT.md`](../../AGENT.md) first; these rules add to it. What the package is
+Read the root [`../../AGENTS.md`](../../AGENTS.md) first; these rules add to it. What the package is
 and how to use it: [`README.md`](README.md).
 
 - **Every export is listed in [`catalogue.json`](catalogue.json)** with one line: look there before

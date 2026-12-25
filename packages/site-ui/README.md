@@ -104,6 +104,6 @@ css/form.css              form styles and motion, --uf-* tokens
 ```
 
 ## Before changing it
-Rules for agents are in [`AGENT.md`](AGENT.md). Run `npm test -w @akshayanimateddsa/site-ui`, then
+Rules for agents are in [`AGENTS.md`](AGENTS.md). Run `npm test -w @akshayanimateddsa/site-ui`, then
 check the change in a site page that uses the components before releasing it. Adding or removing an
 export or a stylesheet is a minor bump while the package is `0.x`.

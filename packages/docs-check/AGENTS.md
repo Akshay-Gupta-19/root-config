@@ -1,6 +1,6 @@
-# AGENT.md — packages/docs-check (`@akshayanimateddsa/docs-check`)
+# AGENTS.md — packages/docs-check (`@akshayanimateddsa/docs-check`)
 
-Read the root [`../../AGENT.md`](../../AGENT.md) first; these rules add to it. What the package is
+Read the root [`../../AGENTS.md`](../../AGENTS.md) first; these rules add to it. What the package is
 and how to use it: [`README.md`](README.md).
 
 ## Rules

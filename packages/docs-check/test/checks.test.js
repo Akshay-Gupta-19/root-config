@@ -15,10 +15,10 @@ const ADR = (n, status = 'Accepted') =>
 /** A correct sample repository; `changes` replaces or adds files (null deletes one). */
 function sample(changes = {}) {
   const files = {
-    'AGENT.md': '# Rules\n```\nAGENT.md\n└── tools/AGENT.md   the tools\n```\nSee `tools/run.ts` and [the list](docs/roadmap/features.md). F1 is next.\n',
-    'CLAUDE.md': 'Read AGENT.md first.\n\n@AGENT.md\n',
-    'tools/AGENT.md': '# Tool rules\nThe entry point is `run.ts`.\n',
-    'tools/CLAUDE.md': '@AGENT.md\n',
+    'AGENTS.md': '# Rules\n```\nAGENTS.md\n└── tools/AGENTS.md   the tools\n```\nSee `tools/run.ts` and [the list](docs/roadmap/features.md). F1 is next.\n',
+    'CLAUDE.md': 'Read AGENTS.md first.\n\n@AGENTS.md\n',
+    'tools/AGENTS.md': '# Tool rules\nThe entry point is `run.ts`.\n',
+    'tools/CLAUDE.md': '@AGENTS.md\n',
     'tools/run.ts': 'export {};\n',
     'README.md': '# Sample\n\n## Status\n_Last updated: 2026-11-21_\n',
     'docs/decisions/0001-first.md': ADR('0001', 'Superseded by 0002'),
@@ -43,28 +43,32 @@ test('a correct repository has no problems', () => {
   assert.deepEqual(messages(sample()), []);
 });
 
-test('an AGENT.md without a CLAUDE.md beside it, or one that does not load it, is reported', () => {
-  assert.deepEqual(messages(sample({ 'tools/CLAUDE.md': null })), ['pairs tools/AGENT.md: has no CLAUDE.md beside it (tools/CLAUDE.md)']);
-  assert.deepEqual(messages(sample({ 'tools/CLAUDE.md': 'Read AGENT.md.\n' })), ['pairs tools/CLAUDE.md: does not load its AGENT.md (a line `@AGENT.md`)']);
+test('an AGENTS.md without a CLAUDE.md beside it, or one that does not load it, is reported', () => {
+  assert.deepEqual(messages(sample({ 'tools/CLAUDE.md': null })), ['pairs tools/AGENTS.md: has no CLAUDE.md beside it (tools/CLAUDE.md)']);
+  assert.deepEqual(messages(sample({ 'tools/CLAUDE.md': 'Read AGENTS.md.\n' })), ['pairs tools/CLAUDE.md: does not load its AGENTS.md (a line `@AGENTS.md`)']);
 });
 
-test('an AGENT.md missing from the rule tree, and a tree line naming no file, are reported', () => {
-  const root = sample({ 'lib/AGENT.md': '# Lib\n', 'lib/CLAUDE.md': '@AGENT.md\n' });
-  assert.deepEqual(messages(root), ['rule-tree AGENT.md: the rule tree does not name lib/AGENT.md']);
-  const stale = sample({ 'AGENT.md': '```\nAGENT.md\n├── tools/AGENT.md\n└── gone/AGENT.md\n```\n' });
-  assert.deepEqual(messages(stale), ['rule-tree AGENT.md: its rule tree names gone/AGENT.md, which does not exist']);
+test('a file with the old name, AGENT.md, is reported', () => {
+  assert.deepEqual(messages(sample({ 'lib/AGENT.md': '# Lib\n' })), ['pairs lib/AGENT.md: is the old name: rename it to AGENTS.md, which coding agents load by themselves']);
+});
+
+test('an AGENTS.md missing from the rule tree, and a tree line naming no file, are reported', () => {
+  const root = sample({ 'lib/AGENTS.md': '# Lib\n', 'lib/CLAUDE.md': '@AGENTS.md\n' });
+  assert.deepEqual(messages(root), ['rule-tree AGENTS.md: the rule tree does not name lib/AGENTS.md']);
+  const stale = sample({ 'AGENTS.md': '```\nAGENTS.md\n├── tools/AGENTS.md\n└── gone/AGENTS.md\n```\n' });
+  assert.deepEqual(messages(stale), ['rule-tree AGENTS.md: its rule tree names gone/AGENTS.md, which does not exist']);
 });
 
 test('a path a rule file names that does not exist is reported; other repos, examples and build output are not', () => {
   const root = sample({
-    'tools/AGENT.md': 'Uses `run.ts`, `old.ts` and `missing/`.\nSee `sibling-repo/AGENT.md`, `../outside/file.md`, `dist/index.js`, `.ts` files.\nIn sibling-repo: `docs/far.md`.\n',
+    'tools/AGENTS.md': 'Uses `run.ts`, `old.ts` and `missing/`.\nSee `sibling-repo/AGENTS.md`, `../outside/file.md`, `dist/index.js`, `.ts` files.\nIn sibling-repo: `docs/far.md`.\n',
   });
   assert.deepEqual(messages(root), [
-    'paths tools/AGENT.md: names old.ts, which does not exist',
-    'paths tools/AGENT.md: names missing/, which does not exist',
+    'paths tools/AGENTS.md: names old.ts, which does not exist',
+    'paths tools/AGENTS.md: names missing/, which does not exist',
   ]);
   const ignored = sample({
-    'tools/AGENT.md': 'Writes `inbox/` and `inbox/temp/` at run time.\n',
+    'tools/AGENTS.md': 'Writes `inbox/` and `inbox/temp/` at run time.\n',
     'package.json': JSON.stringify({ docsCheck: { ignorePaths: ['inbox/'] } }),
   });
   assert.deepEqual(messages(ignored), []);
@@ -72,14 +76,14 @@ test('a path a rule file names that does not exist is reported; other repos, exa
 
 test('a path may start with the repository\'s own folder name', () => {
   const root = sample();
-  writeFileSync(join(root, 'tools/AGENT.md'), `See \`${basename(root)}/tools/run.ts\`, not \`${basename(root)}/tools/gone.ts\`.\n`);
-  assert.deepEqual(messages(root), [`paths tools/AGENT.md: names ${basename(root)}/tools/gone.ts, which does not exist`]);
+  writeFileSync(join(root, 'tools/AGENTS.md'), `See \`${basename(root)}/tools/run.ts\`, not \`${basename(root)}/tools/gone.ts\`.\n`);
+  assert.deepEqual(messages(root), [`paths tools/AGENTS.md: names ${basename(root)}/tools/gone.ts, which does not exist`]);
 });
 
 test('a rule tree path may start with the repository\'s own folder name; a missing file is still reported', () => {
   const root = sample();
-  writeFileSync(join(root, 'AGENT.md'), `\`\`\`\nAGENT.md\n├── ${basename(root)}/tools/AGENT.md\n└── gone/AGENT.md\n\`\`\`\n`);
-  assert.deepEqual(messages(root), ['rule-tree AGENT.md: its rule tree names gone/AGENT.md, which does not exist']);
+  writeFileSync(join(root, 'AGENTS.md'), `\`\`\`\nAGENTS.md\n├── ${basename(root)}/tools/AGENTS.md\n└── gone/AGENTS.md\n\`\`\`\n`);
+  assert.deepEqual(messages(root), ['rule-tree AGENTS.md: its rule tree names gone/AGENTS.md, which does not exist']);
 });
 
 test('pathsIn picks paths from backticks and links, and leaves commands, routes and placeholders', () => {
@@ -112,23 +116,23 @@ test('an index status may leave out the note in brackets an ADR adds to its stat
 test('a list number used twice, and a reference to no item, are reported; other repos and ignored words are not', () => {
   const root = sample({
     'docs/roadmap/features.md': '- [ ] **F1. One**\n- [ ] **F1. Again**\n',
-    'tools/AGENT.md': 'Needs F3 first, and T1 is not ours.\nsibling-repo keeps F8 and\nF9 too. P01 and F05 are spec codes.\n',
+    'tools/AGENTS.md': 'Needs F3 first, and T1 is not ours.\nsibling-repo keeps F8 and\nF9 too. P01 and F05 are spec codes.\n',
   });
   assert.deepEqual(messages(root), [
     'lists docs/roadmap/features.md: numbers two items F1 (a number is used once, for good)',
-    'lists tools/AGENT.md: refers to F3, which is not an item in any roadmap list',
+    'lists tools/AGENTS.md: refers to F3, which is not an item in any roadmap list',
   ]);
-  const ignored = sample({ 'tools/AGENT.md': 'Press F7 to mark.\n', 'package.json': JSON.stringify({ docsCheck: { ignoreRefs: ['F7'] } }) });
+  const ignored = sample({ 'tools/AGENTS.md': 'Press F7 to mark.\n', 'package.json': JSON.stringify({ docsCheck: { ignoreRefs: ['F7'] } }) });
   assert.deepEqual(messages(ignored), []);
 });
 
 test('list files can be named by folder, by file and by a file name in any folder', () => {
   const root = sample({
     'reels/fitness/planned-reels.md': '- [ ] **R1. A reel**\n',
-    'tools/AGENT.md': 'Fitness R1 comes after R2.\n',
+    'tools/AGENTS.md': 'Fitness R1 comes after R2.\n',
     'package.json': JSON.stringify({ docsCheck: { lists: ['docs/roadmap/', '**/planned-reels.md'] } }),
   });
-  assert.deepEqual(messages(root), ['lists tools/AGENT.md: refers to R2, which is not an item in any roadmap list']);
+  assert.deepEqual(messages(root), ['lists tools/AGENTS.md: refers to R2, which is not an item in any roadmap list']);
 });
 
 test('a README without a dated Status section is reported, unless turned off', () => {
@@ -145,7 +149,7 @@ test('the docs-check command prints the problems and exits with 1, or exits with
 });
 
 test('a rule file over the soft size limit gets a warning, and the command still exits with 0', () => {
-  const long = `# Rules\n@AGENT.md\n${'a line\n'.repeat(160)}`;
+  const long = `# Rules\n@AGENTS.md\n${'a line\n'.repeat(160)}`;
   const root = sample({ 'tools/CLAUDE.md': long });
   assert.deepEqual(messages(root), ['rule-size tools/CLAUDE.md: has 162 lines (soft limit 150): move rules down to their folder, or reference material to a doc read when needed']);
   assert.equal(checkRepo(root)[0]?.warning, true);

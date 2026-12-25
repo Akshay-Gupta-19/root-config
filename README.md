@@ -12,7 +12,7 @@ Public collection of shared npm packages for the workspace, published under `@ak
 - [`@akshayanimateddsa/site-ui`](packages/site-ui/README.md): generic site components: an
   Outlook-style calendar (day, week, month) with 1:1 session booking, a modal dialog, an animated
   form, and the pure date, slot and answer-check maths behind them; themed with CSS variables.
-Technical rules and the release process for agents: [`AGENT.md`](AGENT.md) (loaded by `CLAUDE.md` and `AGENTS.md`).
+Technical rules and the release process for agents: [`AGENTS.md`](AGENTS.md) (loaded by `CLAUDE.md` for Claude).
 
 | File | Purpose |
 | --- | --- |
@@ -72,10 +72,13 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-25_
 
 **Recent changes**
-- `AGENTS.md` in the root loads `AGENT.md` for agents that read that file name (Antigravity).
+- Rule files are named `AGENTS.md` (were `AGENT.md`), the name coding agents load by themselves; `CLAUDE.md`
+  loads each for Claude.
+- `docs-check` 0.2.0 (breaking): it checks `AGENTS.md` files instead of `AGENT.md`, and reports any file still
+  named `AGENT.md`.
 - `lab-player` 0.8.1: `fit: 'width'` uses the whole width of the screen in fullscreen (F); the 1400px cap stays
   for every other drawing.
 - `lab-player` 0.8.0: the step log (`stepLog`, off by default): a button that records which step was on screen
@@ -101,7 +104,7 @@ _Last updated: 2026-12-24_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
-  `visual-lab` 0.2.1, `lab-player` 0.8.1, `docs-check` 0.1.3, `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.8.1, `docs-check` 0.2.0, `site-ui` 0.2.0.
 - `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
   and vendors `site-ui` for its `/calendar`.
 - No repo `extends` the root tooling config yet.
