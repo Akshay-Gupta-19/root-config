@@ -28,8 +28,8 @@ this package never draws a data structure.
   option the site passes: the inputs form and question (`createVisualizer`), who may change the
   motion (`setMotionAllowed`, off by default), whether the box has a webcam (`webcam: false`; the
   camera stays off until the viewer turns it on, and nothing is recorded or sent), whether it has the
-  teleprompter (`prompter: true`; only the viewer writes points, kept in their browser, and it never
-  shows in the recording frame), whether it has the step log (`stepLog`: the finished log goes to the
+  teleprompter (`prompter: true`; its points are the viewer's, kept in their browser, or ones the site's step
+  brings, `prompt`, until the viewer writes others; it never shows in the recording frame), whether it has the step log (`stepLog`: the finished log goes to the
   site's function; no network or storage here), the watermark text (`--vz-watermark-text`), and the
   styling of the site's own form controls inside `.vz-fs-inputs` / `.vz-fs-question` (the page
   frame's controls, `css/shell.css`, carry their compact fullscreen look themselves).
@@ -52,7 +52,7 @@ this package never draws a data structure.
 - Depends on visual-lab by its published name, so the root `npm run build` builds visual-lab first.
   A site without a build step copies `dist/` (and `css/`) of both packages and rewrites the bare
   `@akshayanimateddsa/visual-lab` import to the copied path when copying.
-- Storage keys (`vz-theme`, `vz-motion`, `vz-code-size`, `vz-prompter`; `vz-points:<path>` is one page's) and the events `vz-*-change` are shared by
+- Storage keys (`vz-theme`, `vz-motion`, `vz-code-size`, `vz-prompter`, `vz-prompter-open`; `vz-points:<path>` is one page's) and the events `vz-*-change` are shared by
   every visualizer on a page: one choice applies to all of them.
 
 ## Testing

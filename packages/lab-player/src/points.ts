@@ -6,6 +6,9 @@
  * In a run, points belong to a step's note, not to its number: a run whose steps are added, removed or
  * reordered later keeps each point on its step. When the note itself was reworded, the point falls
  * back to the step's old number, marked `moved` until the presenter opens it again.
+ *
+ * A step can bring points of its own (its frame's `prompt`): they show while the presenter has written
+ * none there.
  */
 
 /** One step's points as saved. */
@@ -63,6 +66,9 @@ export function placePoints(saved: readonly StepPoints[], run: string, notes: re
   }
   return placed;
 }
+
+/** What to save for a step that brings `prompt`: the text, or nothing when it is only those points again. */
+export const ownText = (text: string, prompt: readonly string[] = []): string => (pointLines(text).join('\n') === prompt.join('\n') ? '' : text);
 
 /** `saved` with step `index` of `run` holding `text` (nothing but spaces: no points), tied to its note. */
 export function writePoints(saved: readonly StepPoints[], run: string, notes: readonly string[], index: number, text: string): StepPoints[] {

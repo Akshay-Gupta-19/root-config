@@ -15,6 +15,9 @@
  * pops it up above the drawing and keeps it there while the following steps carry the same `op`.
  * It carries over like panel state; `null` hides it. Steps recorded before any `op` leave it out,
  * so the run's own call (`load(frames, { op })`) shows instead.
+ *
+ * `prompt` is the step's own points for the teleprompter, a few words each: they show until the presenter
+ * writes others for that step. They don't carry over: a step without them has none.
  */
 
 /** The colour of a step's explanation. */
@@ -31,6 +34,8 @@ export interface Frame {
   tone: NoteTone;
   /** The operation being run (left out before the first one; `null` hides it). */
   op?: string | null;
+  /** The teleprompter's points for this step, until the presenter writes their own. */
+  prompt?: string[];
   /** Each panel's state, by panel key. */
   state: Record<string, unknown>;
 }
@@ -41,6 +46,7 @@ export interface StepOptions {
   vars?: Record<string, unknown>;
   tone?: NoteTone;
   op?: string | null;
+  prompt?: readonly string[];
   [panel: string]: unknown;
 }
 
@@ -65,10 +71,10 @@ export function createTrace(initialState: Record<string, unknown> = {}): Trace {
 
   return {
     frames,
-    step(note, { line = null, vars = {}, tone = 'info', op: nextOp, ...panelStates } = {}) {
+    step(note, { line = null, vars = {}, tone = 'info', op: nextOp, prompt, ...panelStates } = {}) {
       state = { ...state, ...clone(panelStates) };
       if (nextOp !== undefined) op = nextOp;
-      frames.push({ note, line, vars: clone(vars), tone, ...(op === undefined ? {} : { op }), state });
+      frames.push({ note, line, vars: clone(vars), tone, ...(op === undefined ? {} : { op }), ...(prompt === undefined ? {} : { prompt: [...prompt] }), state });
       return frames.length - 1;
     },
     op(text) {

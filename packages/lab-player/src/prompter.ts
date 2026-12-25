@@ -3,7 +3,9 @@
  * screen, to glance at while recording or teaching (`createVisualizer(root, { prompter: true })`).
  * T or its button shows and hides it, and the choice is remembered; it is off until the first time. A
  * click on the band, or E, opens a text box for this step: one point per line, saved while typing. A
- * step with no points shows an empty band.
+ * step with no points shows an empty band. A step can bring points of its own (its frame's `prompt`): they show
+ * until the presenter writes others, and again once those are cleared. A page made to be presented can
+ * open with the band shown (`prompter: { open: true }`); hiding it there is remembered for such pages alone.
  *
  * - It never shows in the recording frame (V, B): a video made from the lab stays clean.
  * - The band keeps one height for the whole run, so the drawing never jumps between steps; the
@@ -15,7 +17,7 @@
  */
 import { h } from '@akshayanimateddsa/visual-lab';
 import { ICONS } from './icons.js';
-import { placePoints, pointLines, writePoints, type PlacedPoints, type StepPoints } from './points.js';
+import { ownText, placePoints, pointLines, writePoints, type PlacedPoints, type StepPoints } from './points.js';
 
 /** The prompter's keys, for the visualizer's "?" list. */
 export const PROMPTER_SHORTCUTS = [
@@ -28,16 +30,17 @@ export interface Prompter {
   button: HTMLButtonElement;
   /** The band, placed at the top of the visualizer's frame. */
   band: HTMLElement;
-  /** A run was loaded: its name and each step's note. */
-  load(run: string, notes: readonly string[]): void;
+  /** A run was loaded: its name, each step's note and the points it brings. */
+  load(run: string, notes: readonly string[], prompts: readonly (readonly string[] | undefined)[]): void;
   /** The step on screen changed. */
   show(index: number): void;
   /** Handles T or E; true when the key was the prompter's. */
   handleKey(key: string): boolean;
 }
 
-/** Whether the band is shown: shared by every page of the site, like the theme. */
+/** Whether the band is shown: shared by every page of the site, like the theme; pages that open with it share their own. */
 const SHOWN_KEY = 'vz-prompter';
+const OPEN_KEY = 'vz-prompter-open';
 const MIN_PX = 14;
 const MAX_PX = 40;
 
@@ -66,8 +69,10 @@ const isStepPoints = (value: unknown): value is StepPoints => {
  * @param target   the visualizer (`.vz`): gets the focus back after editing, so its keys work
  * @param onResize runs when the band takes or gives back room (the stage re-fits)
  * @param onEdit   runs when the text box opens (the player pauses)
+ * @param open     the band shows until the viewer hides it (default: hidden until they show it)
  */
-export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onResize: () => void; onEdit: () => void }): Prompter {
+export function createPrompter(target: HTMLElement, { onResize, onEdit, open = false }: { onResize: () => void; onEdit: () => void; open?: boolean }): Prompter {
+  const shownKey = open ? OPEN_KEY : SHOWN_KEY;
   const storageKey = `vz-points:${location.pathname}`;
   const button = h('button', { class: 'vz-btn vz-tool', type: 'button', 'data-tool': 'prompter' });
   button.innerHTML = ICONS.prompter;
@@ -77,9 +82,10 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
   const input = h('textarea', { class: 'vz-prompter-input', rows: '4', spellcheck: 'false', placeholder: 'One point per line', 'aria-label': "This step's points, one per line", hidden: true });
   const band = h('div', { class: 'vz-prompter' }, list, hint, input, status);
 
-  let shown = read(SHOWN_KEY) === 'on';
+  let shown = (read(shownKey) ?? (open ? 'on' : 'off')) === 'on';
   let run = '';
   let notes: readonly string[] = [];
+  let prompts: readonly (readonly string[] | undefined)[] = [];
   let index = 0;
   let saved: StepPoints[] = [];
   let placed: (PlacedPoints | null)[] = [];
@@ -97,10 +103,13 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
   }
 
   function save(text: string): void {
-    saved = writePoints(readSaved(), run, notes, index, text);
+    saved = writePoints(readSaved(), run, notes, index, ownText(text, prompts[index]));
     failed = !write(storageKey, JSON.stringify(saved));
     placed = placePoints(saved, run, notes);
   }
+
+  /** What this step shows: the presenter's points, or the ones it brings. */
+  const textHere = (): string => placed[index]?.text ?? prompts[index]?.join('\n') ?? '';
 
   /** The largest size (whole px) at which the step's points fit the band. */
   function fit(): void {
@@ -126,9 +135,9 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
     band.classList.toggle('is-editing', editing);
     band.classList.toggle('is-moved', Boolean(here?.moved));
     list.hidden = editing;
-    list.replaceChildren(...pointLines(here?.text ?? '').map((point) => h('li', {}, point)));
+    list.replaceChildren(...pointLines(textHere()).map((point) => h('li', {}, point)));
     // The hint stays until the run has its first point; after that an empty step is just empty.
-    hint.hidden = editing || placed.some(Boolean);
+    hint.hidden = editing || placed.some(Boolean) || prompts.some((p) => p?.length);
     status.textContent = failed ? "This browser can't save them: they last until you leave the page" : here?.moved ? 'This step changed: check' : '';
     fit();
   }
@@ -136,7 +145,7 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
   function edit(): void {
     if (!notes.length || !input.hidden) return;
     shown = true;
-    input.value = placed[index]?.text ?? '';
+    input.value = textHere();
     input.hidden = false;
     onEdit();
     render();
@@ -157,7 +166,7 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
   function toggle(): void {
     closeEditor();
     shown = !shown;
-    write(SHOWN_KEY, shown ? 'on' : 'off');
+    write(shownKey, shown ? 'on' : 'off');
     render();
     onResize();
   }
@@ -187,10 +196,11 @@ export function createPrompter(target: HTMLElement, { onResize, onEdit }: { onRe
   return {
     button,
     band,
-    load(name, stepNotes) {
+    load(name, stepNotes, stepPrompts) {
       closeEditor(); // while `run` and `notes` are still the ones being edited
       run = name;
       notes = stepNotes;
+      prompts = stepPrompts;
       index = 0;
       saved = readSaved();
       placed = placePoints(saved, run, notes);

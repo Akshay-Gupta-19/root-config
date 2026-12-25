@@ -3,7 +3,7 @@
 // text box need a browser: the sites' checks of the lab.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placePoints, pointLines, pointSteps, writePoints, PROMPTER_SHORTCUTS } from '../dist/index.js';
+import { createTrace, ownText, placePoints, pointLines, pointSteps, writePoints, PROMPTER_SHORTCUTS } from '../dist/index.js';
 
 const NOTES = ['Start', 'Rename l', 'Rename r', 'Done'];
 /** The points saved after writing each [step, text] in turn on `notes`. */
@@ -84,4 +84,26 @@ test('a run with no steps places nothing and saves nothing', () => {
 
 test('the shortcuts list names T and E', () => {
   assert.deepEqual(PROMPTER_SHORTCUTS.map((s) => s.keys[0]), ['T', 'E']);
+});
+
+test('a step brings its own points for the teleprompter, and the next step has none unless it brings some', () => {
+  const t = createTrace();
+  const points = ['Say it aloud', 'Two jobs'];
+  t.step('Start', { prompt: points });
+  t.step('Rename l');
+  points.push('changed later');
+  assert.deepEqual(t.frames[0].prompt, ['Say it aloud', 'Two jobs']);
+  assert.equal('prompt' in t.frames[1], false);
+  assert.equal('prompt' in t.frames[0].state, false, 'it is not a panel');
+});
+
+test('a step\'s own points typed again, or cleared, save nothing, so a later change to them shows; others are saved', () => {
+  const prompt = ['Say it aloud', 'Two jobs'];
+  assert.equal(ownText('- Say it aloud\n\nTwo jobs\n', prompt), '');
+  assert.equal(ownText('Say it aloud', prompt), 'Say it aloud');
+  assert.equal(ownText('phone call'), 'phone call');
+  const own = saved(NOTES, [1, ownText('phone call', prompt)]);
+  assert.deepEqual(texts(placePoints(own, 'run', NOTES)), [null, 'phone call', null, null]);
+  assert.deepEqual(writePoints(own, 'run', NOTES, 1, ownText('', prompt)), []);
+  assert.deepEqual(writePoints(own, 'run', NOTES, 1, ownText('Say it aloud\nTwo jobs', prompt)), []);
 });

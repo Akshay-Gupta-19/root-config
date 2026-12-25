@@ -67,7 +67,9 @@ top, V and the code modes without it.
 - `createVisualizer(root, { prompter: true })` adds the teleprompter (default: none). Points are kept
   per page (`vz-points:<path>` in localStorage), under the run's name and the step's note, so they
   follow a step that moves; `load(frames, { run })` gives the run a name that outlives its title.
-  Points on a step whose note was reworded show at its old number, marked amber until opened again.
+  Points on a step whose note was reworded show at its old number, marked amber until opened again. A step can bring
+  points to start with (`t.step(note, { prompt: ['Say it aloud', 'Two jobs'] })`): they show until the viewer writes
+  others there, and again once those are cleared. `prompter: { open: true }` opens the page with the band shown.
 - `createVisualizer(root, { stepLog: (log) => … })` adds the "Step log" button (default: none). A click
   starts a session, the next one (or leaving the page) ends it and calls the function with the log:
   `startedAt` and `endedAt`, `runs` (each run's name and all its step titles) and `steps`
