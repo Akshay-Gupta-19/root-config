@@ -19,32 +19,34 @@ const repoName = (repo: Repo): string => basename(repo.root); // the root is an 
 /** Code blocks (``` fenced) of a markdown text, joined. */
 const codeBlocks = (text: string): string[] => [...text.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map(([, body]) => body ?? '');
 
-/** Every `AGENT.md` has a `CLAUDE.md` beside it that loads it with `@AGENT.md`. */
+/** Every `AGENTS.md` has a `CLAUDE.md` beside it that loads it with `@AGENTS.md`; no `AGENT.md` (the name before 0.2.0) is left. */
 export function checkPairs(repo: Repo): Problem[] {
-  return repo.files.filter((file) => base(file) === 'AGENT.md').flatMap((agent): Problem[] => {
+  const old = repo.files.filter((file) => base(file) === 'AGENT.md').map((file): Problem => ({ check: 'pairs', file, message: 'is the old name: rename it to AGENTS.md, which coding agents load by themselves' }));
+  const unpaired = repo.files.filter((file) => base(file) === 'AGENTS.md').flatMap((agent): Problem[] => {
     const claude = dirOf(agent) === '.' ? 'CLAUDE.md' : `${dirOf(agent)}/CLAUDE.md`;
     if (!repo.files.includes(claude)) return [{ check: 'pairs', file: agent, message: `has no CLAUDE.md beside it (${claude})` }];
-    if (!/^@AGENT\.md\s*$/m.test(repo.read(claude))) return [{ check: 'pairs', file: claude, message: 'does not load its AGENT.md (a line `@AGENT.md`)' }];
+    if (!/^@AGENTS\.md\s*$/m.test(repo.read(claude))) return [{ check: 'pairs', file: claude, message: 'does not load its AGENTS.md (a line `@AGENTS.md`)' }];
     return [];
   });
+  return [...old, ...unpaired];
 }
 
 /**
- * The root `AGENT.md`'s rule tree names every other `AGENT.md` (by its folder and file name, e.g.
- * `kit/AGENT.md`), and every `.../AGENT.md` written in a rule file's code block exists.
+ * The root `AGENTS.md`'s rule tree names every other `AGENTS.md` (by its folder and file name, e.g.
+ * `kit/AGENTS.md`), and every `.../AGENTS.md` written in a rule file's code block exists.
  */
 export function checkRuleTree(repo: Repo): Problem[] {
-  const agents = repo.files.filter((file) => base(file) === 'AGENT.md');
+  const agents = repo.files.filter((file) => base(file) === 'AGENTS.md');
   if (agents.length === 0) return [];
-  if (!agents.includes('AGENT.md')) return [{ check: 'rule-tree', file: 'AGENT.md', message: 'the repository has AGENT.md files below its root but none at the root' }];
-  const root = repo.read('AGENT.md');
+  if (!agents.includes('AGENTS.md')) return [{ check: 'rule-tree', file: 'AGENTS.md', message: 'the repository has AGENTS.md files below its root but none at the root' }];
+  const root = repo.read('AGENTS.md');
   const problems: Problem[] = agents
-    .filter((file) => file !== 'AGENT.md' && !root.includes(`${base(dirOf(file))}/AGENT.md`))
-    .map((file) => ({ check: 'rule-tree', file: 'AGENT.md', message: `the rule tree does not name ${file}` }));
+    .filter((file) => file !== 'AGENTS.md' && !root.includes(`${base(dirOf(file))}/AGENTS.md`))
+    .map((file) => ({ check: 'rule-tree', file: 'AGENTS.md', message: `the rule tree does not name ${file}` }));
   const others = new Set([...(repo.config.otherRepos ?? []), repoName(repo)]);
   for (const agent of agents) {
     for (const block of codeBlocks(repo.read(agent))) {
-      for (const [token] of block.matchAll(/[\w.-]+(?:\/[\w.-]+)*\/AGENT\.md/g)) {
+      for (const [token] of block.matchAll(/[\w.-]+(?:\/[\w.-]+)*\/AGENTS\.md/g)) {
         const first = token.split('/')[0] ?? '';
         if (others.has(first)) continue;
         if (!agents.some((file) => file === token || file.endsWith(`/${token}`))) {
@@ -79,7 +81,7 @@ const ignoredPath = (token: string, ignore: string[]): boolean =>
   ignore.some((entry) => token === entry || (entry.endsWith('/') && token.startsWith(entry)));
 
 /**
- * Every file or folder a rule file (`AGENT.md`, `CLAUDE.md`) names exists in the repository: from
+ * Every file or folder a rule file (`AGENTS.md`, `CLAUDE.md`) names exists in the repository: from
  * the doc's folder, from the root, or as the end of any path in it (a path may start with the
  * repository's own folder name). Paths outside the repository
  * (`../`), on a line naming another repository, or in `ignorePaths` are skipped.
@@ -90,7 +92,7 @@ export function checkPaths(repo: Repo): Problem[] {
   const own = new RegExp(`^${repoName(repo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/`);
   const all = [...repo.files, ...new Set(repo.files.flatMap((file) => file.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))))];
   const problems: Problem[] = [];
-  for (const doc of repo.files.filter((file) => /(^|\/)(AGENT|CLAUDE)\.md$/.test(file))) {
+  for (const doc of repo.files.filter((file) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(file))) {
     const lines = repo.read(doc).split('\n');
     const reported = new Set<string>();
     lines.forEach((line, i) => {
@@ -204,7 +206,7 @@ export function checkLists(repo: Repo): Problem[] {
   const others = repo.config.otherRepos ?? [];
   const lists = new Set(listFiles(repo));
   const adrDirs = (repo.config.adrDirs ?? ['docs/decisions']).map((dir) => dir.replace(/\/$/, '') + '/');
-  const tracked = (file: string): boolean => lists.has(file) || /(^|\/)(AGENT|CLAUDE)\.md$|^(README|ROADMAP)\.md$/.test(file);
+  const tracked = (file: string): boolean => lists.has(file) || /(^|\/)(AGENTS|CLAUDE)\.md$|^(README|ROADMAP)\.md$/.test(file);
   for (const file of repo.files.filter((f) => tracked(f) && !adrDirs.some((dir) => f.startsWith(dir)))) {
     const missing = new Set<string>();
     const lines = repo.read(file).split('\n');
@@ -233,14 +235,14 @@ export function checkReadmeStatus(repo: Repo): Problem[] {
 export const RULE_LINES = 150;
 
 /**
- * A soft warning (never a failure) for each rule file (`AGENT.md`, `CLAUDE.md`) longer than
+ * A soft warning (never a failure) for each rule file (`AGENTS.md`, `CLAUDE.md`) longer than
  * `ruleLines`: rule files are read in every session, so the fix is to move rules down to the
  * folder they apply to, or reference material to a doc read only when needed, never to cut rules.
  */
 export function checkRuleSize(repo: Repo): Problem[] {
   const limit = repo.config.ruleLines ?? RULE_LINES;
   return repo.files
-    .filter((file) => /(^|\/)(AGENT|CLAUDE)\.md$/.test(file))
+    .filter((file) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(file))
     .flatMap((file): Problem[] => {
       const lines = repo.read(file).trimEnd().split('\n').length;
       return lines > limit

@@ -1,13 +1,13 @@
-# AGENT.md — packages/site-ui (`@akshayanimateddsa/site-ui`)
+# AGENTS.md — packages/site-ui (`@akshayanimateddsa/site-ui`)
 
-Read the root [`../../AGENT.md`](../../AGENT.md) first; these rules add to it. What the package is
+Read the root [`../../AGENTS.md`](../../AGENTS.md) first; these rules add to it. What the package is
 and how to use it: [`README.md`](README.md).
 
 - **Every export is listed in [`catalogue.json`](catalogue.json)** with one line: look there before
   writing a new site component.
 
 ## Purpose
-The broad package for generic **site** components (the broad-package rule in the root `AGENT.md`): anything a website of the
+The broad package for generic **site** components (the broad-package rule in the root `AGENTS.md`): anything a website of the
 workspace shows that isn't a lab view (`visual-lab`) or part of the lab player (`lab-player`). A new
 generic site component goes here as a folder or file, not into a new package. Today: the calendar
 (`src/calendar/`: the view, the booking calendar, and the pure date, slot and layout maths), the

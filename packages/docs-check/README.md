@@ -5,9 +5,9 @@ be sure of, and leaves "is this description still right?" to a person or an agen
 
 | Check | What it reports |
 | --- | --- |
-| `pairs` | An `AGENT.md` with no `CLAUDE.md` beside it, or a `CLAUDE.md` that doesn't load it (`@AGENT.md`) |
-| `rule-tree` | An `AGENT.md` the root `AGENT.md` doesn't name (as `folder/AGENT.md`), or a `.../AGENT.md` in a rule file's code block that doesn't exist |
-| `paths` | A file or folder an `AGENT.md` / `CLAUDE.md` names (in backticks or as a link) that doesn't exist |
+| `pairs` | An `AGENTS.md` with no `CLAUDE.md` beside it, a `CLAUDE.md` that doesn't load it (`@AGENTS.md`), or a file still named `AGENT.md` (the name before 0.2.0) |
+| `rule-tree` | An `AGENTS.md` the root `AGENTS.md` doesn't name (as `folder/AGENTS.md`), or a `.../AGENTS.md` in a rule file's code block that doesn't exist |
+| `paths` | A file or folder an `AGENTS.md` / `CLAUDE.md` names (in backticks or as a link) that doesn't exist |
 | `adrs` | ADR numbers with a gap, an ADR missing its title, `Date:`, `Status:` or one of the four sections, a "Superseded by" naming no ADR, an index (`README.md` in the ADR folder) that misses, repeats or mis-states an ADR |
 | `lists` | A roadmap list that uses an item number twice (`- [ ] **F3. …**`), or a reference like `F3` in a rule file, the root `README.md`, `ROADMAP.md` or a list that names no item |
 | `readme-status` | A root `README.md` without a `## Status` section dated `_Last updated: YYYY-MM-DD_` |
