@@ -98,9 +98,10 @@ _Last updated: 2026-12-26_
 
 **Recent changes**
 - `site-ui` 0.2.1: the calendar and the booking calendar split into small files with one job each (same exports and
-  behaviour), and one fix: switching mode quickly can no longer show the other mode's data. `lab-player`'s visualizer is next.
+  behaviour), and one fix: switching mode quickly can no longer show the other mode's data.
+- `lab-player` 0.9.1: the visualizer split the same way, into eleven parts; nothing changes for a site.
 - Browser tests (`npm run test:browser`, Playwright, a CI step): the calendar, the booking calendar and the visualizer on the
-  built packages, written before those three long functions are split up.
+  built packages, written before those three long functions were split up.
 - `root-config` 0.2.0 (breaking: the base ESLint config is stricter): the clean code rules, in the base
   config and alone at `./clean-code` for plain JavaScript; `./dependency-rules` for `dependency-cruiser`.
   This repo's own violations wait in `eslint-suppressions.json`.
@@ -113,10 +114,10 @@ _Last updated: 2026-12-26_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
-  `visual-lab` 0.2.1, `lab-player` 0.9.0, `docs-check` 0.2.0, `site-ui` 0.2.1.
+  `visual-lab` 0.2.1, `lab-player` 0.9.1, `docs-check` 0.2.0, `site-ui` 0.2.1.
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar`.
 
 **Next steps**
-- Shorten `eslint-suppressions.json`, the longest functions first (`visualizer.ts`, `calendar.ts`, `booking.ts`).
+- Shorten `eslint-suppressions.json` further: `lab-player`'s prompter, webcam and player, then `visual-lab`'s views.
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.

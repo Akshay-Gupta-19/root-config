@@ -9,6 +9,9 @@ import { ICONS } from './icons.js';
 /** A fullscreen layout, or null when not fullscreen. */
 export type FullscreenMode = 'wide' | 'frame' | 'code' | 'code-frame' | null;
 
+/** Whether a mode shows only the code column. */
+export const isCodeMode = (mode: FullscreenMode): boolean => mode === 'code' || mode === 'code-frame';
+
 /** A tool button that shows or hides something; `setVisible(next)` sets it without a click. */
 export interface ShowHideToggle extends HTMLButtonElement {
   setVisible(next: boolean): void;
@@ -109,7 +112,7 @@ export function createFullscreenToggles(
     if (!isOn()) mode = null;
     target.classList.toggle('is-fullscreen', !!mode);
     target.classList.toggle('is-recording', mode === 'frame' || mode === 'code-frame');
-    target.classList.toggle('is-code-view', mode === 'code' || mode === 'code-frame');
+    target.classList.toggle('is-code-view', isCodeMode(mode));
     target.classList.toggle('is-pseudo-fullscreen', pseudo);
     document.documentElement.classList.toggle('vz-lock-scroll', pseudo);
     wide.innerHTML = mode === 'wide' ? ICONS.collapse : ICONS.expand;

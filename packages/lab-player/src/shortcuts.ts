@@ -4,7 +4,7 @@
  * the card closes it. It is a modal <dialog> inside the visualizer, so it shows in every fullscreen
  * mode too, and while it is open the player's keys do nothing.
  *
- * The list is built each time it opens from `groups()` (the visualizer's), so it only shows keys
+ * The list is built each time it opens from `groups()` (shortcut-list.ts), so it only shows keys
  * that work right now (no I without an inputs form). A key added to the visualizer is added there.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
