@@ -17,7 +17,9 @@ Technical rules and the release process for agents: [`AGENTS.md`](AGENTS.md) (lo
 | File | Purpose |
 | --- | --- |
 | `tsconfig.base.json` | Strict TypeScript compiler options (canonical copy) |
-| `eslint.config.base.js` | Strict ESLint flat config (`typescript-eslint` strict + stylistic) |
+| `eslint.config.base.js` | Strict ESLint flat config (`typescript-eslint` strict + stylistic + the clean code rules) |
+| `eslint.clean-code.js` | The clean code rules a script can hold (function and file size, arguments, nesting, flag arguments, shared state), core ESLint rules only: also for plain JavaScript |
+| `dependency-rules.js` | Architecture rules for `dependency-cruiser`: no import cycles, layers, folders imported through their index |
 | `.prettierrc.json` | Formatting rules |
 | `.editorconfig` | Editor whitespace / line-ending rules |
 
@@ -36,6 +38,26 @@ npm install -D @akshayanimateddsa/root-config
 import base from '@akshayanimateddsa/root-config/eslint';
 export default [...base];
 ```
+
+A plain JavaScript repository (install `eslint` only) takes the clean code rules alone:
+```js
+import cleanCode, { withoutSizeLimits } from '@akshayanimateddsa/root-config/clean-code';
+export default [...cleanCode, withoutSizeLimits(['src/content/**'])];
+```
+Tests skip the size limits by default; `withoutSizeLimits` lifts them for content written as code.
+
+```js
+// .dependency-cruiser.mjs (also install dependency-cruiser), run with `depcruise src`
+import { layers, noCycles, options, throughIndex } from '@akshayanimateddsa/root-config/dependency-rules';
+export default {
+  forbidden: [noCycles, ...layers(['src/rules', 'src/features', 'src/pages']), ...throughIndex(['src/kit'])],
+  options,
+};
+```
+
+**Adopting the rules on existing code:** `npx eslint . --suppress-all` writes today's violations to
+`eslint-suppressions.json`. They pass from then on, a new one fails, and a fixed one must be taken off
+with `npx eslint . --prune-suppressions`, so the list only shrinks.
 
 ```jsonc
 // package.json
@@ -72,45 +94,25 @@ npm run check
 License: MIT
 
 ## Status
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 **Recent changes**
-- `lab-player` 0.9.0: a step can bring points for the teleprompter (`prompt`), shown until the viewer writes others
-  there; `prompter: { open: true }` opens a page with the band shown. Nothing changes for a site that uses neither.
-- Rule files are named `AGENTS.md` (were `AGENT.md`), the name coding agents load by themselves; `CLAUDE.md`
-  loads each for Claude.
-- `docs-check` 0.2.0 (breaking): it checks `AGENTS.md` files instead of `AGENT.md`, and reports any file still
-  named `AGENT.md`.
-- `lab-player` 0.8.1: `fit: 'width'` uses the whole width of the screen in fullscreen (F); the 1400px cap stays
-  for every other drawing.
-- `lab-player` 0.8.0: the step log (`stepLog`, off by default): a button that records which step was on screen
-  when, from its first click to its second or the page closing, and hands the log to the site's function; the
-  player sends and saves nothing. `createStepLog` is the recorder without a DOM.
-- `lab-player` 0.7.0: a teleprompter (`prompter: true`, off by default): a band above the drawing with the
-  presenter's own points for each step, typed in place and kept in the browser; points follow their step
-  when a run's steps change; never in the recording frame. `PointsView` shows points alone, for a talk.
-- `lab-player` 0.6.1: `createCopyButton`, the code panel's copy button, for a view that draws code
-  itself; after a mouse click on it the player's keys keep working.
-- `lab-player` 0.6.0: `fit: 'width'` keeps the stage's size in fullscreen (F), scrolling to each
-  step's change (`.vz-follow`), so code drawn on the stage stays readable. Default unchanged.
-- `lab-player` 0.5.0: a webcam in every box, for teaching with the lab on screen (the DSA lab's
-  admins-only one, removed in November, back for everyone): off until W or its button, then
-  minimise (M) and full screen (Z); in the recording frame the bottom half. `webcam: false` hides it.
-- `docs-check` 0.1.3: a `rule-size` warning (never a failure) for rule files over `ruleLines`
-  (default 150), and an opt-in `indexes` check that each listed shared folder has an index file.
-- `site-ui` 0.2.0: an animated form. `createField` builds a question from a field definition,
-  `watchForm` makes fields rise in turn, ticks answered ones, shakes invalid ones and reports every
-  focus, keystroke and finished answer so a site can animate from them; `css/form.css` (`--uf-*`
-  tokens). `checkAnswers` checks the answers, also at `site-ui/form-check` for servers. Taken from
-  the DSA site's registration form.
+- `root-config` 0.2.0 (breaking: the base ESLint config is stricter): the clean code rules, in the base
+  config and alone at `./clean-code` for plain JavaScript; `./dependency-rules` for `dependency-cruiser`.
+  This repo's own violations wait in `eslint-suppressions.json`.
+- `lab-player` 0.9.0: a step can bring points for the teleprompter (`prompt`); `prompter: { open: true }`
+  opens a page with the band shown.
+- `docs-check` 0.2.0 (breaking): rule files are named `AGENTS.md`; any `AGENT.md` left is reported.
+- `lab-player` 0.8.x: the step log (`stepLog`, off by default) records which step was on screen when;
+  `fit: 'width'` uses the whole screen in fullscreen.
+- `site-ui` 0.2.0: an animated form with checks, also at `site-ui/form-check` for servers.
 
 **Current state**
-- On npm, released through trusted publishing (no token stored): `root-config` 0.1.1,
+- On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
   `visual-lab` 0.2.1, `lab-player` 0.9.0, `docs-check` 0.2.0, `site-ui` 0.2.0.
-- `akshay-website`'s labs (HLD, concurrency, LLD) use the player and the page frame; the DSA site uses the player
-  and vendors `site-ui` for its `/calendar`.
-- No repo `extends` the root tooling config yet.
+- The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
+  site vendors `site-ui` for its `/calendar`.
 
 **Next steps**
+- Shorten `eslint-suppressions.json`, the longest functions first (`visualizer.ts`, `calendar.ts`, `booking.ts`).
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
-- Other sites' labs build on `visual-lab` and `lab-player`; other generic site parts go into `site-ui`.

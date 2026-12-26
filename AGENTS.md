@@ -12,6 +12,7 @@ AGENTS.md                           ← you are here: repo-wide technical rules,
 ├── packages/lab-player/AGENTS.md   @akshayanimateddsa/lab-player: the labs' step player (frames, controls, code, themes)
 ├── packages/docs-check/AGENTS.md   @akshayanimateddsa/docs-check: checks a repo's agent docs stay true to it
 ├── packages/site-ui/AGENTS.md      @akshayanimateddsa/site-ui: generic site components (calendar, booking, dialog, animated form)
+├── test/                          tests of the root package's clean code and dependency rules
 ├── scripts/validate.mjs            config sanity check (`npm run build`)
 ├── .github/workflows/ci.yml        lint + build + test + pack check on every push to main and every PR
 └── .github/workflows/publish.yml   publishes every package whose version npm doesn't have yet
@@ -23,7 +24,7 @@ in the same change.
 - **Type:** Public collection of shared npm packages (open source, MIT), published under the
   `@akshayanimateddsa` scope. Not deployed and not an application.
 - **Packages** (npm workspaces): `@akshayanimateddsa/root-config` at the repo root (generic TypeScript,
-  ESLint, Prettier and EditorConfig settings) and `packages/*`: today `@akshayanimateddsa/visual-lab`
+  ESLint, dependency-cruiser, Prettier and EditorConfig settings) and `packages/*`: today `@akshayanimateddsa/visual-lab`
   (the websites' visual-lab views: array, graph, tree, recursion tree),
   `@akshayanimateddsa/lab-player` (the labs' step player: frames, controls, code and variables
   panels, shortcuts, fullscreen modes, nine themes, motion; built on visual-lab),
@@ -68,7 +69,10 @@ in the same change.
 ## Tech stack standards
 - TypeScript `strict` plus extra strictness flags (`noUncheckedIndexedAccess`,
   `exactOptionalPropertyTypes`, `verbatimModuleSyntax`).
-- ESLint flat config with `typescript-eslint` strict + stylistic presets.
+- ESLint flat config with `typescript-eslint` strict + stylistic presets, plus the clean code rules
+  (`eslint.clean-code.js`); `dependency-cruiser` holds the package boundaries (`.dependency-cruiser.mjs`).
+- `eslint-suppressions.json` lists the violations from before those rules: never add to it. A fixed one
+  comes off with `npx eslint . --prune-suppressions`.
 - ESM only (`"type": "module"`), Node >= 20.
 
 ## Code and test conventions
@@ -81,8 +85,8 @@ in the same change.
 - `npm test` also runs `docs-check` on this repo (root `package.json`): keep its docs passing.
 
 ## Commands
-- `npm install` · `npm run lint` · `npm run build` (validates configs, builds every package) ·
-  `npm test` (every package's tests, then `docs-check` on this repo) · `npm run check` (all of them plus `npm pack --dry-run` of each)
+- `npm install` · `npm run lint` (ESLint, then the import rules) · `npm run build` (validates configs, builds every package) ·
+  `npm test` (the root's and every package's tests, then `docs-check` on this repo) · `npm run check` (all of them plus `npm pack --dry-run` of each)
 
 ## README status rule
 Before finishing a task or pushing, rewrite the `## Status` section of `README.md` (recent changes,

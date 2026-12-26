@@ -1,6 +1,6 @@
 {
   "name": "@akshayanimateddsa/root-config",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Generic, public shared tooling configuration (TypeScript, ESLint, Prettier, EditorConfig) for the workspace.",
   "license": "MIT",
   "type": "module",
@@ -11,6 +11,8 @@
   "files": [
     "tsconfig.base.json",
     "eslint.config.base.js",
+    "eslint.clean-code.js",
+    "dependency-rules.js",
     ".prettierrc.json",
     ".editorconfig"
   ],
@@ -20,19 +22,22 @@
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./eslint": "./eslint.config.base.js",
+    "./clean-code": "./eslint.clean-code.js",
+    "./dependency-rules": "./dependency-rules.js",
     "./prettier": "./.prettierrc.json"
   },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . && depcruise \"packages/*/src\"",
     "build": "node scripts/validate.mjs && npm run build -w packages/visual-lab -w packages/docs-check -w packages/site-ui && npm run build -w packages/lab-player",
     "check": "npm run lint && npm run build && npm test && npm pack --dry-run && npm pack --dry-run --workspaces",
-    "test": "npm test --workspaces && node packages/docs-check/dist/cli.js"
+    "test": "node --test \"test/*.test.js\" && npm test --workspaces && node packages/docs-check/dist/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
     "typescript": "^6.0.3",
@@ -46,7 +51,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
-    "typescript": "^6.0.3",
+    "typescript": "^5.6.0 || ^6.0.3",
     "typescript-eslint": "^8.72.2"
   },
   "peerDependenciesMeta": {
