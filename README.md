@@ -97,6 +97,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- Browser tests for every view of `visual-lab`, which had none, and for `site-ui`'s dialog and form, written before their
+  remaining long functions are split.
 - `lab-player` 0.11.0: the rest of the package in small parts, with browser tests for all of it; nothing of it is left on
   the list of old violations. Breaking: `writePoints` takes one object. Fix: C and B no longer show an empty screen in a
   lab without code.
