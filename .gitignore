@@ -43,3 +43,7 @@ $RECYCLE.BIN/
 !.vscode/extensions.json
 tmp/
 .temp/
+
+# Gradle (packages/android-shell)
+.gradle/
+local.properties
