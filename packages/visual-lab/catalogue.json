@@ -1,5 +1,5 @@
 {
-  "$comment": "Every export of @akshayanimateddsa/visual-lab, one line each (test/catalogue.test.js checks this list against the code). Views: `el` + `update(state, ctx)`; their state shapes are in each file's header.",
+  "$comment": "Every export of @akshayanimateddsa/visual-lab, one line each (test/catalogue.test.js checks this list against the code). Views: `el` + `update(state, ctx)`; their state shapes are in the header over their types.",
   "views": {
     "ArrayView": "An array: cells, values, tones, pointers, sliding windows, floating values, arc arrows; moves by id.",
     "GraphView": "A graph: fixed or circular vertex positions; directed, weighted, curved, parallel and self-loop edges.",

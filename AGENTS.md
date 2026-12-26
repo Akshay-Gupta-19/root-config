@@ -71,8 +71,8 @@ in the same change.
   `exactOptionalPropertyTypes`, `verbatimModuleSyntax`).
 - ESLint flat config with `typescript-eslint` strict + stylistic presets, plus the clean code rules
   (`eslint.clean-code.js`); `dependency-cruiser` holds the package boundaries (`.dependency-cruiser.mjs`).
-- `eslint-suppressions.json` lists the violations from before those rules: never add to it. A fixed one
-  comes off with `npx eslint . --prune-suppressions`.
+- No violation is suppressed in a list. A rule broken on purpose is switched off on its own line
+  (`eslint-disable-next-line <rule> -- <why>`).
 - ESM only (`"type": "module"`), Node >= 20.
 
 ## Code and test conventions

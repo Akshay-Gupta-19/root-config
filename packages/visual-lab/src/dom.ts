@@ -42,13 +42,16 @@ export function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs = {
 function applyAttrs(el: HTMLElement | SVGElement, attrs: Attrs): void {
   for (const [key, value] of Object.entries(attrs)) {
     if (value == null || value === false) continue;
-    if (key === 'style' && typeof value === 'object') {
-      for (const [prop, v] of Object.entries(value)) {
-        if (prop.startsWith('--')) el.style.setProperty(prop, v);
-        else (el.style as unknown as Record<string, string>)[prop] = v;
-      }
-    } else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2), value);
+    if (key === 'style' && typeof value === 'object') applyStyles(el, value as Record<string, string>);
+    else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2), value);
     else el.setAttribute(key, value === true ? '' : String(value));
+  }
+}
+
+function applyStyles({ style }: HTMLElement | SVGElement, values: Record<string, string>): void {
+  for (const [name, value] of Object.entries(values)) {
+    if (name.startsWith('--')) style.setProperty(name, value);
+    else (style as unknown as Record<string, string>)[name] = value;
   }
 }
 
@@ -85,6 +88,7 @@ export function replayClass(el: Element, cls: string): void {
 export interface SyncOptions<T, E extends HTMLElement | SVGElement> {
   key: (item: T, index: number) => string | number;
   create: (item: T, index: number) => E;
+  // eslint-disable-next-line max-params -- like an array method's callback: most callers take two, and views in plain JS outside this repo take all four
   update: (el: E, item: T, index: number, isNew: boolean) => void;
   /** How long a removed element keeps `is-leaving` before it is deleted (ms). */
   exitMs?: number;
@@ -98,36 +102,43 @@ export interface SyncOptions<T, E extends HTMLElement | SVGElement> {
  * stepping), the removal is cancelled.
  */
 export function syncKeyed<T, E extends HTMLElement | SVGElement>(container: Element, items: readonly T[], { key, create, update, exitMs = 400 }: SyncOptions<T, E>): void {
-  const existing = new Map<string, E & Marks>();
-  for (const el of container.children) {
-    const k = (el as HTMLElement).dataset.key;
-    if (k != null) existing.set(k, el as E & Marks);
-  }
-
-  const seen = new Set<string>();
+  const existing = childrenByKey<E>(container);
+  const keys = items.map((item, index) => String(key(item, index)));
   items.forEach((item, index) => {
-    const k = String(key(item, index));
-    seen.add(k);
-    let el = existing.get(k);
-    const isNew = !el;
-    if (!el) {
-      el = create(item, index) as E & Marks;
-      el.dataset.key = k;
-      container.appendChild(el);
-    } else if (el._leaveTimer) {
-      clearTimeout(el._leaveTimer);
-      el._leaveTimer = null;
-      el.classList.remove('is-leaving');
-    }
-    update(el, item, index, isNew);
-    if (isNew) playEnter(el);
+    const itemKey = keys[index] as string;
+    const kept = existing.get(itemKey);
+    if (kept) cancelLeaving(kept);
+    const el = kept ?? addChild(container, itemKey, create(item, index));
+    update(el, item, index, !kept);
+    if (!kept) playEnter(el);
   });
+  const shown = new Set(keys);
+  for (const [childKey, el] of existing) if (!shown.has(childKey)) startLeaving(el, exitMs);
+}
 
-  for (const [k, el] of existing) {
-    if (seen.has(k) || el._leaveTimer) continue;
-    el.classList.add('is-leaving');
-    el._leaveTimer = setTimeout(() => el.remove(), exitMs);
-  }
+/** The children with a key, also those on their way out. */
+function childrenByKey<E extends HTMLElement | SVGElement>(container: Element): Map<string, E & Marks> {
+  const keyed = ([...container.children] as (E & Marks)[]).filter((el) => el.dataset.key !== undefined);
+  return new Map(keyed.map((el) => [el.dataset.key as string, el]));
+}
+
+function addChild<E extends HTMLElement | SVGElement>(container: Element, key: string, el: E): E {
+  el.dataset.key = key;
+  container.appendChild(el);
+  return el;
+}
+
+function startLeaving(el: Element & Marks, exitMs: number): void {
+  if (el._leaveTimer) return;
+  el.classList.add('is-leaving');
+  el._leaveTimer = setTimeout(() => el.remove(), exitMs);
+}
+
+function cancelLeaving(el: Element & Marks): void {
+  if (!el._leaveTimer) return;
+  clearTimeout(el._leaveTimer);
+  el._leaveTimer = null;
+  el.classList.remove('is-leaving');
 }
 
 /**

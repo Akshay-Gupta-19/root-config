@@ -50,12 +50,13 @@ export const MOTIONS: readonly Motion[] = [
   { id: 'bouncy', label: 'Bouncy', scale: 1.3, ease: spring, css: cssLinear(spring), fallback: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
 ];
 
-let easeSource: () => Ease = () => easeOutQuint;
+/** The page's one motion setting: where its tweens read their easing from. */
+const pageMotion: { easeSource: () => Ease } = { easeSource: () => easeOutQuint };
 
 /** Where `tween` reads its easing from, asked on every tween (so a changed setting applies at once). */
 export function setMotionEase(source: () => Ease): void {
-  easeSource = source;
+  pageMotion.easeSource = source;
 }
 
 /** The easing in use now. */
-export const motionEase = (): Ease => easeSource();
+export const motionEase = (): Ease => pageMotion.easeSource();

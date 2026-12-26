@@ -20,6 +20,7 @@ import { NodeLinkView, undirectedKey, type EdgeSpec, type Id, type NodeSpec, typ
 import type { PointersState } from './pointers.js';
 
 /** Key used in `edgeTones` for an edge between a and b. */
+// eslint-disable-next-line no-restricted-syntax -- whether the graph is directed is a fact about the edge that callers pass on, not a choice between two jobs
 export function edgeKey(a: Id, b: Id, directed = false): string {
   return directed ? `${a}>${b}` : undirectedKey(a, b);
 }

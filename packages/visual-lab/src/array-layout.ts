@@ -1,26 +1,21 @@
 /**
  * Pure headless layout calculator for `ArrayState`: turns plain algorithm array snapshots into
- * positioned slots, items, pointers, sliding windows and arc arrows with concrete Midnight colours.
- * Shared by non-DOM GPU renderers (e.g. Skia on mobile) without duplicating `ArrayView`'s geometry.
+ * positioned slots, items, pointers, sliding windows and arc arrows with concrete Midnight colours,
+ * for non-DOM GPU renderers (e.g. Skia on mobile). The positions are `ArrayView`'s own (`array-geometry.ts`).
  */
-import type { ArrayItem, ArrayOptions, ArrayState } from './array-view.js';
+import {
+  ARRAY_DEFAULTS, arrowCurve, fittingCell, heightWithPointers, isDimmed, itemsOf, measureArray, stackPointers, windowBox, windowsOf,
+  type LayoutMetrics, type ResolvedArrayOptions, type StackedPointer,
+} from './array-geometry.js';
+import type { ArrayItem, ArrayOptions, ArrayState } from './array-state.js';
 import { MIDNIGHT_PALETTE, resolvePointerColor, resolveToneColor } from './palette.js';
-import { normalizePointers, pointerOffset, pointersHeight, POINTER_EDGE } from './pointers.js';
+import { pointerOffset } from './pointers.js';
+
+export type { LayoutMetrics } from './array-geometry.js';
 
 export interface ArrayLayoutOptions extends ArrayOptions {
   /** Available viewport width in px; when omitted, `cellSize` is used verbatim (infinite canvas). */
   width?: number;
-}
-
-export interface LayoutMetrics {
-  cellSize: number;
-  gap: number;
-  pitch: number;
-  top: number;
-  cellsY: number;
-  pointersY: number;
-  pointerRows: number;
-  width: number;
 }
 
 export interface ArraySlotLayout {
@@ -97,65 +92,24 @@ export interface ArraySceneLayout {
   arrows: readonly ArrayArrowLayout[];
 }
 
-type ResolvedOptions = Required<Omit<ArrayOptions, 'filled'>> & { filled?: boolean | undefined; width?: number | undefined };
-
-const DEFAULT_ARRAY_OPTIONS = {
-  cellSize: 56,
-  minCell: 30,
-  gap: 8,
-  lift: false,
-  arrows: false,
-  minCells: 0,
-  pointerRows: 1,
-  showIndices: true,
-  headroom: 26,
-};
-
 /** Computes the complete, deterministic scene layout for one `ArrayState` snapshot. */
-export function layoutArray(state: ArrayState = {}, options: ArrayLayoutOptions = {}): ArraySceneLayout {
-  const opts: ResolvedOptions = { ...DEFAULT_ARRAY_OPTIONS, ...options };
-  const items = normalizeItems(state);
-  const metrics = computeMetrics(Math.max(items.length, opts.minCells), opts);
-  const pointerData = layoutPointers(state, metrics);
-  const height = metrics.pointersY + pointersHeight(pointerData.rows) + 6;
+export function layoutArray(state: ArrayState = {}, { width, ...options }: ArrayLayoutOptions = {}): ArraySceneLayout {
+  const resolved: ResolvedArrayOptions = { ...ARRAY_DEFAULTS, ...options };
+  const items = itemsOf(state);
+  const count = Math.max(items.length, resolved.minCells);
+  const cellSize = width && width > 0 ? fittingCell(count, { width, maxCell: resolved.cellSize, options: resolved }) : resolved.cellSize;
+  const metrics = measureArray(count, { cellSize, options: resolved });
+  const { pointers, rows } = stackPointers(state.pointers, metrics.pointerRows);
+  const { gap, pitch, top, cellsY, pointersY } = metrics;
   return {
-    width: metrics.width,
-    height,
-    cellSize: metrics.cellSize,
-    gap: metrics.gap,
-    pitch: metrics.pitch,
-    top: metrics.top,
-    cellsY: metrics.cellsY,
-    pointersY: metrics.pointersY,
-    filled: state.filled ?? Boolean(opts.filled),
-    slots: layoutSlots(state, items, { count: Math.max(items.length, opts.minCells), metrics, showIndices: opts.showIndices }),
+    width: metrics.width, height: heightWithPointers(metrics, rows), cellSize, gap, pitch, top, cellsY, pointersY,
+    filled: state.filled ?? Boolean(resolved.filled),
+    slots: layoutSlots(state, items, { count, metrics, showIndices: resolved.showIndices }),
     items: layoutItems(state, items, metrics),
-    pointers: pointerData.items,
+    pointers: pointers.map((pointer) => layoutPointer(pointer, metrics)),
     windows: layoutWindows(state, metrics),
     arrows: layoutArrows(state.arrows ?? [], metrics),
   };
-}
-
-function normalizeItems(state: ArrayState): readonly (ArrayItem | null)[] {
-  if (state.items) return state.items;
-  return (state.values ?? []).map((value, index) => (value === null ? null : { id: `#${index}`, value }));
-}
-
-function computeMetrics(count: number, opts: ResolvedOptions): LayoutMetrics {
-  const fit = opts.width && opts.width > 0 && count > 0 ? (opts.width - 2 * POINTER_EDGE - (count - 1) * opts.gap) / count : opts.cellSize;
-  const cellSize = opts.width && opts.width > 0 ? Math.max(opts.minCell, Math.min(opts.cellSize, Math.floor(fit))) : opts.cellSize;
-  const pitch = cellSize + opts.gap;
-  const top = opts.arrows ? Math.max(46, opts.headroom) : opts.headroom;
-  const liftHeight = opts.lift ? cellSize + 22 : 0;
-  const cellsY = top + liftHeight;
-  const pointersY = cellsY + cellSize + (opts.showIndices ? 26 : 10);
-  const width = Math.max(0, count * pitch - opts.gap);
-  return { cellSize, gap: opts.gap, pitch, top, cellsY, pointersY, pointerRows: opts.pointerRows, width };
-}
-
-function isDimmed(index: number, dim?: readonly [number, number]): boolean {
-  if (!dim) return false;
-  return index < dim[0] || index > dim[1];
 }
 
 function layoutSlots(
@@ -218,66 +172,26 @@ function layoutFloatingItem(item: NonNullable<ArrayState['floating']>[number], m
   };
 }
 
-function layoutPointers(state: ArrayState, metrics: LayoutMetrics): { items: ArrayPointerLayout[]; rows: number } {
-  const levels: Record<string, number> = {};
-  const items = normalizePointers(state.pointers).map<ArrayPointerLayout>((pointer) => {
-    const atKey = String(pointer.at);
-    const level = levels[atKey] ?? 0;
-    levels[atKey] = level + 1;
-    const isLong = Boolean(pointer.long) && level === 0;
-    return {
-      name: pointer.name,
-      label: pointer.label,
-      x: Number(pointer.at) * metrics.pitch + metrics.cellSize / 2,
-      y: metrics.pointersY + pointerOffset(level),
-      color: resolvePointerColor(pointer.name, pointer.tone),
-      level,
-      long: isLong,
-    };
-  });
-  const minLongRows = items.some((pointer) => pointer.long) ? 2 : 0;
-  const rows = Math.max(metrics.pointerRows, ...Object.values(levels), minLongRows);
-  return { items, rows };
+function layoutPointer({ name, label, at, tone, level, long }: StackedPointer, metrics: LayoutMetrics): ArrayPointerLayout {
+  return {
+    name, label, level,
+    x: Number(at) * metrics.pitch + metrics.cellSize / 2,
+    y: metrics.pointersY + pointerOffset(level),
+    color: resolvePointerColor(name, tone),
+    long: Boolean(long) && level === 0,
+  };
 }
 
-function layoutWindows(state: ArrayState, metrics: LayoutMetrics): ArrayWindowLayout[] {
-  const windows = state.windows ?? (state.window ? [state.window] : []);
-  return windows.map((win, index) => {
-    const span = Math.max(0, win.to - win.from + 1);
+const layoutWindows = (state: ArrayState, metrics: LayoutMetrics): ArrayWindowLayout[] =>
+  windowsOf(state).map((win, index) => {
+    const { x, y, width, height } = windowBox(win, metrics);
     const tone = win.tone ?? 'discovered';
-    return {
-      key: String(win.key ?? index),
-      x: win.from * metrics.pitch - 6,
-      y: metrics.cellsY - 7,
-      width: Math.max(0, span * metrics.pitch - metrics.gap) + 12,
-      height: metrics.cellSize + 14,
-      label: win.label,
-      tone,
-      color: resolveToneColor(tone) ?? MIDNIGHT_PALETTE.cyan,
-    };
+    return { key: String(win.key ?? index), x, y, width, height, label: win.label, tone, color: resolveToneColor(tone) ?? MIDNIGHT_PALETTE.cyan };
   });
-}
 
-function layoutArrows(arrows: NonNullable<ArrayState['arrows']>, metrics: LayoutMetrics): ArrayArrowLayout[] {
-  const center = (index: number): number => index * metrics.pitch + metrics.cellSize / 2;
-  return arrows.map((arrow) => {
-    const fromX = center(arrow.from);
-    const toX = center(arrow.to);
-    const y = metrics.cellsY - 6;
-    const lift = Math.min(metrics.cellsY - 14, 18 + Math.abs(arrow.to - arrow.from) * 6);
-    const controlX = (fromX + toX) / 2;
-    const controlY = y - lift * 2;
+const layoutArrows = (arrows: NonNullable<ArrayState['arrows']>, metrics: LayoutMetrics): ArrayArrowLayout[] =>
+  arrows.map((arrow) => {
+    const { fromX, toX, y, controlX, controlY, headAngle } = arrowCurve(arrow, metrics);
     const tone = arrow.tone ?? 'current';
-    return {
-      fromX,
-      toX,
-      y,
-      controlX,
-      controlY,
-      headAngle: Math.atan2(y - controlY, toX - controlX),
-      label: arrow.label,
-      tone,
-      color: resolveToneColor(tone) ?? MIDNIGHT_PALETTE.amber,
-    };
+    return { fromX, toX, y, controlX, controlY, headAngle, label: arrow.label, tone, color: resolveToneColor(tone) ?? MIDNIGHT_PALETTE.amber };
   });
-}
