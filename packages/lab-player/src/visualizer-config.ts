@@ -2,11 +2,13 @@
  * What `createVisualizer` takes and gives, as types, and its settings with every default filled in.
  * visualizer.ts exports the types.
  */
+import type { CodeFile } from './code-file.js';
 import type { CodeMarks } from './code-panel.js';
 import type { LegendItem } from './legend.js';
 import type { Player } from './player.js';
 import type { StepLog } from './step-log.js';
 import type { Frame } from './trace.js';
+import { withoutUndefined } from './without-undefined.js';
 
 /** What a panel's view gets with each step. */
 export interface RenderContext {
@@ -39,7 +41,16 @@ export interface Complexity {
   value: string;
 }
 
-export interface VisualizerConfig {
+/** The code beside the stage: one listing, or several files. */
+export interface CodeOptions {
+  /** Java source (omit to hide the panel). */
+  code?: string;
+  codeTitle?: string;
+  /** Several files, each a tab; a step opens the one it names (`Frame.file`). In place of `code`. */
+  files?: readonly CodeFile[];
+}
+
+export interface VisualizerConfig extends CodeOptions {
   title?: string;
   subtitle?: string;
   /** The topic shown top left in fullscreen (defaults to the title). */
@@ -47,9 +58,6 @@ export interface VisualizerConfig {
   complexity?: Complexity[];
   legend?: LegendItem[];
   panels?: PanelSpec[];
-  /** Java source shown beside the stage (omit to hide). */
-  code?: string;
-  codeTitle?: string;
   /** Show the variables panel (default true). */
   showVars?: boolean;
   frames?: Frame[];
@@ -93,15 +101,13 @@ export interface VisualizerConfig {
 }
 
 /** What `load` may change besides the frames. */
-export interface LoadOptions {
+export interface LoadOptions extends CodeOptions {
   title?: string;
   subtitle?: string;
   complexity?: Complexity[];
   legend?: LegendItem[];
   /** New titles for panels created with a title, by panel key. */
   panelTitles?: Record<string, string>;
-  code?: string;
-  codeTitle?: string;
   /** Lines drawn red / green for the whole run. */
   marks?: CodeMarks;
   /** The run's call ("minEatingSpeed([3, 6, 7, 11], 8)"), popped up for every step without its own `op`. */
@@ -117,7 +123,7 @@ export interface Visualizer {
 }
 
 /** The configuration with its defaults: nothing left to guess. */
-export interface VisualizerSettings extends Required<Omit<VisualizerConfig, 'prompter' | 'stepLog'>> {
+export interface VisualizerSettings extends Required<Omit<VisualizerConfig, 'files' | 'prompter' | 'stepLog'>>, Pick<VisualizerConfig, 'files'> {
   /** Null: no teleprompter. */
   prompter: { open: boolean } | null;
   stepLog: ((log: StepLog) => void) | null;
@@ -132,16 +138,12 @@ const DEFAULTS = {
 export function readConfig(root: HTMLElement, { prompter, stepLog, inputs, ...config }: VisualizerConfig): VisualizerSettings {
   return {
     ...DEFAULTS,
-    ...withoutUndefined(config),
+    ...withoutUndefined(config), // a site in plain JavaScript may pass `undefined` for "the default"
     inputs: inputs === undefined ? formBefore(root) : inputs,
     prompter: prompter ? { open: typeof prompter === 'object' && Boolean(prompter.open) } : null,
     stepLog: stepLog ?? null,
   };
 }
-
-/** A site in plain JavaScript may pass `undefined` for "the default". */
-const withoutUndefined = <T extends object>(values: T): T =>
-  Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as T;
 
 function formBefore(root: HTMLElement): HTMLElement | null {
   const sibling = root.previousElementSibling;

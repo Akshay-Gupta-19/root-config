@@ -1,14 +1,18 @@
 /**
  * The code panel: Java source with the current step's line(s) highlighted, a copy button and the
- * text-size dropdown (code-size.ts). Lines can also be marked red / green for a whole run (a mistakes page's wrong and fixed
- * code). The visualizer adds its code fullscreen buttons to the header with `addTool`.
+ * text-size dropdown (code-size.ts). A run may bring several files (code-file.ts): each is a tab
+ * (code-tabs.ts), a step opens the one it is about, and the viewer may open any other until the next step.
+ * Lines can also be marked red / green for a whole run (a mistakes page's wrong and fixed code). The
+ * visualizer adds its code fullscreen buttons to the header with `addTool`.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
+import { fileNamed, type CodeFile } from './code-file.js';
+import { CodeLines } from './code-lines.js';
 import { createCodeSizePicker } from './code-size.js';
+import { CodeTabs } from './code-tabs.js';
 import { createCopyButton } from './copy-button.js';
-import { highlightJava } from './java.js';
 
-/** Lines to mark for a whole run: `bug` red, `fix` green (1-based). */
+/** Lines to mark for a whole run, in its first file: `bug` red, `fix` green (1-based). */
 export interface CodeMarks {
   bug?: number | number[];
   fix?: number | number[];
@@ -20,25 +24,37 @@ export interface CodePanel {
   addTool(button: HTMLElement): void;
   /** Shows `source` (hidden while empty); `title` replaces the header's language label. */
   setCode(source: string | null | undefined, title?: string): void;
+  /** Shows these files, the first one open; more than one: as tabs (hidden while there are none). */
+  setFiles(files: readonly CodeFile[]): void;
   mark(marks?: CodeMarks): void;
-  /** Highlights the step's line(s) and scrolls the first into view inside the panel. */
-  highlight(line: number | number[] | null | undefined): void;
+  /** Highlights the step's line(s) in `file` (its title; default the first), opening it, and scrolls the first into view inside the panel. */
+  highlight(line: number | number[] | null | undefined, file?: string): void;
 }
 
-export const createCodePanel = ({ title = 'Java' }: { title?: string } = {}): CodePanel => new CodeLines(title);
+export const createCodePanel = ({ title = 'Java' }: { title?: string } = {}): CodePanel => new FilesPanel(title);
 
-class CodeLines implements CodePanel {
+/** What a step points at. */
+interface Spot {
+  file: CodeFile | undefined;
+  line: number | number[];
+}
+
+class FilesPanel implements CodePanel {
   readonly el: HTMLElement;
-  private readonly title: HTMLElement;
+  private readonly heading: HTMLElement;
   private readonly tools: HTMLElement;
-  private readonly list = h('ol', { class: 'vz-code-lines' });
-  private text = '';
-  private lines: HTMLLIElement[] = [];
+  private readonly lines = new CodeLines();
+  private readonly tabs = new CodeTabs((title) => this.open(fileNamed(this.files, title)));
+  private files: readonly CodeFile[] = [];
+  private shown: CodeFile | undefined;
+  private spot: Spot = { file: undefined, line: [] };
+  private marks: CodeMarks = {};
 
-  constructor(title: string) {
-    this.title = h('span', {}, title);
-    this.tools = h('span', { class: 'vz-code-tools' }, createCopyButton(() => this.text));
-    this.el = h('section', { class: 'vz-code', 'aria-label': 'Code' }, h('header', { class: 'vz-side-title vz-code-head' }, this.title, this.tools), this.list);
+  constructor(private title: string) {
+    this.heading = h('span', {}, title);
+    this.tools = h('span', { class: 'vz-code-tools' }, createCopyButton(() => this.lines.text));
+    const header = h('header', { class: 'vz-side-title vz-code-head' }, this.heading, this.tools);
+    this.el = h('section', { class: 'vz-code', 'aria-label': 'Code' }, header, this.tabs.el, this.lines.el);
     this.tools.append(createCodeSizePicker(this.el));
   }
 
@@ -47,41 +63,44 @@ class CodeLines implements CodePanel {
   }
 
   setCode(source: string | null | undefined, title?: string): void {
-    if (title) this.title.textContent = title;
-    this.text = withoutOuterBlankLines(source ?? '');
-    this.el.hidden = !this.text;
-    this.lines = this.text.split('\n').map(codeLine);
-    this.list.replaceChildren(...this.lines);
+    this.title = title || this.title;
+    this.setFiles([{ title: this.title, source: source ?? '' }]);
   }
 
-  mark({ bug = [], fix = [] }: CodeMarks = {}): void {
-    this.toggleLines('is-bug', bug);
-    this.toggleLines('is-fix', fix);
+  setFiles(files: readonly CodeFile[]): void {
+    this.files = files;
+    this.marks = {};
+    this.shown = undefined;
+    this.spot = { file: files[0], line: [] };
+    this.heading.textContent = files.length > 1 ? 'Files' : (files[0]?.title ?? this.title);
+    this.tabs.show(files);
+    this.open(files[0]);
+    this.el.hidden = !files.some(({ source }) => source.trim());
   }
 
-  highlight(line: number | number[] | null | undefined): void {
-    const [first] = this.toggleLines('is-current', line ?? []);
-    if (first) this.scrollTo(first);
+  mark(marks: CodeMarks = {}): void {
+    this.marks = marks;
+    this.paint();
   }
 
-  /** Gives `className` to these lines (1-based) and to no other; the lines that have it now. */
-  private toggleLines(className: string, numbers: number | number[]): HTMLLIElement[] {
-    const wanted = new Set([numbers].flat());
-    this.lines.forEach((line, i) => line.classList.toggle(className, wanted.has(i + 1)));
-    return this.lines.filter((_, i) => wanted.has(i + 1));
+  highlight(line: number | number[] | null | undefined, file?: string): void {
+    this.spot = { file: fileNamed(this.files, file), line: line ?? [] };
+    this.open(this.spot.file);
   }
 
-  /** Brings a line to the middle of the panel, without scrolling the page itself. */
-  private scrollTo(line: HTMLLIElement): void {
-    const top = line.offsetTop - this.list.clientHeight / 2 + line.offsetHeight / 2;
-    this.list.scrollTo({ top, behavior: 'smooth' });
+  /** Shows a file, with the step's lines lit when the step is about it. */
+  private open(file: CodeFile | undefined): void {
+    if (file !== this.shown) this.lines.show(file ?? { title: '', source: '' });
+    this.shown = file;
+    this.tabs.press(file?.title ?? '');
+    this.paint();
   }
-}
 
-const withoutOuterBlankLines = (source: string): string => source.replace(/^\n+|\s+$/g, '');
-
-function codeLine(source: string): HTMLLIElement {
-  const line = h('li');
-  line.innerHTML = highlightJava(source) || ' ';
-  return line;
+  private paint(): void {
+    const { bug = [], fix = [] } = this.shown === this.files[0] ? this.marks : {};
+    this.lines.toggle('is-bug', bug);
+    this.lines.toggle('is-fix', fix);
+    const [first] = this.lines.toggle('is-current', this.shown === this.spot.file ? this.spot.line : []);
+    if (first) this.lines.scrollTo(first);
+  }
 }

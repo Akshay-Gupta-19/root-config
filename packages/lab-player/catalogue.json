@@ -10,7 +10,7 @@
   },
   "parts": {
     "createControls": "The playback bar: reset, previous, play, next, end, scrubber, step counter, speed, and tool buttons at the end.",
-    "createCodePanel": "Java source with the step's line(s) highlighted, red / green marked lines, a copy button and a text-size dropdown.",
+    "createCodePanel": "Java source with the step's line(s) highlighted, red / green marked lines, a copy button and a text-size dropdown; or several files (Java or plain text) as tabs, a step opening the one it names.",
     "createCopyButton": "A button that copies the text a function gives when clicked, then shows a tick for a moment; optional label. The code panel's, for a view that draws code itself.",
     "createVarsPanel": "The variables in scope, marking the ones changed since the previous frame.",
     "highlightJava": "One line of Java as HTML with tok-* spans (comments, strings, numbers, keywords, types, calls).",

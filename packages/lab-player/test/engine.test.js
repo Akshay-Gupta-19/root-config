@@ -56,6 +56,14 @@ describe("recording frames (createTrace)", () => {
     assert.equal("op" in t.frames[0], false, "a step before any op leaves it out, so the run's own call shows");
   });
 
+  test("file: the file a step opens is its own, it doesn't carry over; a step without one leaves it out", () => {
+    const t = createTrace();
+    t.step("the draft", { line: 2, file: "Draft" });
+    t.step("back to the first file", { line: 1 });
+    assert.deepEqual(t.frames.map((f) => f.file), ["Draft", undefined]);
+    assert.equal("file" in t.frames[1], false);
+  });
+
   test("current() gives a copy of a panel's latest state, safe to change for the next step", () => {
     const t = createTrace();
     t.step("start", { arr: { values: [1, 2] } });

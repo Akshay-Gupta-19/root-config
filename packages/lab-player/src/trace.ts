@@ -24,6 +24,8 @@
  * animation emphasis; renderers can infer one when omitted (`inferStepEvent`).
  */
 
+import { withoutUndefined } from './without-undefined.js';
+
 /** The colour of a step's explanation. */
 export type NoteTone = 'info' | 'success' | 'warn' | 'error';
 
@@ -36,6 +38,8 @@ export interface Frame {
   note: string;
   /** 1-based line(s) of the code panel's source to highlight. */
   line: number | number[] | null;
+  /** With several files in the code panel: the title of the one this step opens, which `line` counts in (default: the first). */
+  file?: string;
   /** Variables in scope, shown in the variables panel. */
   vars: Record<string, unknown>;
   tone: NoteTone;
@@ -52,6 +56,7 @@ export interface Frame {
 /** What `step` takes besides the note: the fields below, and any other key is a panel's new state. */
 export interface StepOptions {
   line?: number | number[] | null;
+  file?: string;
   vars?: Record<string, unknown>;
   tone?: NoteTone;
   op?: string | null;
@@ -98,20 +103,11 @@ export function createTrace(initialState: Record<string, unknown> = {}): Trace {
 
   return {
     frames,
-    step(note, { line = null, vars = {}, tone = 'info', op: nextOp, prompt, event, ...panelStates } = {}) {
+    step(note, { line = null, file, vars = {}, tone = 'info', op: nextOp, prompt, event, ...panelStates } = {}) {
       state = { ...state, ...deepClone(panelStates) };
       if (nextOp !== undefined) op = nextOp;
-      const frame: Frame = {
-        note,
-        line,
-        vars: deepClone(vars),
-        tone,
-        ...(op === undefined ? {} : { op }),
-        ...(prompt === undefined ? {} : { prompt: [...prompt] }),
-        ...(event === undefined ? {} : { event }),
-        state,
-      };
-      frames.push(frame);
+      const given = withoutUndefined({ file, op, prompt: prompt && [...prompt], event });
+      frames.push({ note, line, vars: deepClone(vars), tone, ...given, state } as Frame);
       return frames.length - 1;
     },
     op(text) {

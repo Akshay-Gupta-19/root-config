@@ -9,6 +9,7 @@ import { createCodePanel, type CodePanel } from './code-panel.js';
 import { isCodeMode, type FullscreenMode } from './fullscreen.js';
 import type { Frame } from './trace.js';
 import { createVarsPanel } from './vars-panel.js';
+import type { CodeOptions } from './visualizer-config.js';
 import { createShowHideToggle, type ShowHideToggle } from './view-toggles.js';
 
 export interface SideColumnOptions {
@@ -44,14 +45,16 @@ export class SideColumn {
     return !this.codePanel.el.hidden || (this.options.showVars && !this.varsPanel.el.hidden);
   }
 
-  setCode(source: string, title?: string): void {
-    this.codePanel.setCode(source, title);
+  /** Shows the files, or else the one listing; with neither, what is there stays. */
+  setCode({ files, code, codeTitle }: CodeOptions): void {
+    if (files) this.codePanel.setFiles(files);
+    else if (code !== undefined) this.codePanel.setCode(code, codeTitle);
     this.refresh();
   }
 
   /** Shows a step's lines and variables; `previous` is the step before, to mark what changed. */
   show(frame: Frame, previous: Frame | undefined): void {
-    this.codePanel.highlight(frame.line);
+    this.codePanel.highlight(frame.line, frame.file);
     this.varsPanel.update(frame.vars, previous?.vars);
     this.refresh();
   }
