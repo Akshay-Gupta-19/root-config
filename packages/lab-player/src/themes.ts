@@ -5,6 +5,7 @@
  * theme colours the box only, never the rest of the page.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
+import { readStored, store } from './storage.js';
 
 export interface Theme {
   id: string;
@@ -29,21 +30,11 @@ const STORAGE_KEY = 'vz-theme';
 const CHANGE_EVENT = 'vz-theme-change';
 const DEFAULT = 'midnight';
 
-function savedTheme(): string {
-  try {
-    const id = localStorage.getItem(STORAGE_KEY);
-    return THEMES.some((t) => t.id === id) ? (id as string) : DEFAULT;
-  } catch {
-    return DEFAULT;
-  }
-}
+const isTheme = (id: string | null): id is string => THEMES.some((theme) => theme.id === id);
 
-function saveTheme(id: string): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    /* private mode or blocked storage: the choice just isn't remembered */
-  }
+function savedTheme(): string {
+  const id = readStored(STORAGE_KEY);
+  return isTheme(id) ? id : DEFAULT;
 }
 
 /**
@@ -65,7 +56,7 @@ export function createThemePicker(target: HTMLElement): HTMLSelectElement {
     else target.dataset['theme'] = id;
   };
   select.addEventListener('change', () => {
-    saveTheme(select.value);
+    store(STORAGE_KEY, select.value);
     document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: select.value }));
   });
   document.addEventListener(CHANGE_EVENT, (event) => apply((event as CustomEvent<string>).detail));

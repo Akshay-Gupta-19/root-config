@@ -7,7 +7,7 @@ import { followScroll } from './follow.js';
 import type { Player } from './player.js';
 import type { Stage } from './stage.js';
 import type { Frame } from './trace.js';
-import { isCodeMode, type FullscreenMode } from './view-toggles.js';
+import { isCodeMode, type FullscreenMode } from './fullscreen.js';
 import type { VisualizerSettings } from './visualizer-config.js';
 
 /** After the views have measured their new width. */

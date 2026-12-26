@@ -40,7 +40,7 @@ export { createWebcam, webcamStep, WEBCAM_OFF, WEBCAM_SHORTCUTS, type Webcam, ty
 /** The teleprompter over the run (T, E to edit): the presenter's own points for each step. */
 export { createPrompter, PROMPTER_SHORTCUTS, type Prompter } from './prompter.js';
 /** The points without a DOM: a text's lines and steps, and which step of a run saved points belong to. */
-export { pointLines, pointSteps, placePoints, writePoints, ownText, type StepPoints, type PlacedPoints } from './points.js';
+export { pointLines, pointSteps, placePoints, writePoints, ownText, type StepPoints, type PlacedPoints, type WrittenPoints } from './points.js';
 /** A presenter's points alone, big: the drawing of a lab with no algorithm. */
 export { PointsView, type PointsState } from './points-view.js';
 /** The step log without a DOM: which step was on screen when, from start to stop (`createVisualizer`'s `stepLog` adds its button). */

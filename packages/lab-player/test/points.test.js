@@ -7,7 +7,7 @@ import { createTrace, ownText, placePoints, pointLines, pointSteps, writePoints,
 
 const NOTES = ['Start', 'Rename l', 'Rename r', 'Done'];
 /** The points saved after writing each [step, text] in turn on `notes`. */
-const saved = (notes, ...writes) => writes.reduce((all, [step, text]) => writePoints(all, 'run', notes, step, text), []);
+const saved = (notes, ...writes) => writes.reduce((all, [step, text]) => writePoints(all, { run: 'run', notes, step, text }), []);
 const texts = (placed) => placed.map((p) => p?.text ?? null);
 const moved = (placed) => placed.map((p) => p?.moved ?? false);
 
@@ -59,7 +59,7 @@ test("a moved point landing on another step's points hides neither", () => {
 
 test('writing on a step with moved points ties them to that step', () => {
   const later = ['Start', 'Rename l', 'Rename r to end', 'Done'];
-  const points = writePoints(saved(NOTES, [2, 'about r']), 'run', later, 2, 'about r');
+  const points = writePoints(saved(NOTES, [2, 'about r']), { run: 'run', notes: later, step: 2, text: 'about r' });
   assert.equal(points.length, 1);
   assert.deepEqual(placePoints(points, 'run', later)[2], { text: 'about r', moved: false });
 });
@@ -71,7 +71,7 @@ test('steps with the same note keep their own points', () => {
 });
 
 test('each run of a page has its own points', () => {
-  const points = writePoints(saved(NOTES, [0, 'mine']), 'other', NOTES, 0, 'theirs');
+  const points = writePoints(saved(NOTES, [0, 'mine']), { run: 'other', notes: NOTES, step: 0, text: 'theirs' });
   assert.equal(placePoints(points, 'run', NOTES)[0].text, 'mine');
   assert.equal(placePoints(points, 'other', NOTES)[0].text, 'theirs');
   assert.deepEqual(texts(placePoints(points, 'third', NOTES)), [null, null, null, null]);
@@ -79,7 +79,7 @@ test('each run of a page has its own points', () => {
 
 test('a run with no steps places nothing and saves nothing', () => {
   assert.deepEqual(placePoints(saved(NOTES, [0, 'mine']), 'run', []), []);
-  assert.deepEqual(writePoints([], 'run', [], 0, 'text'), []);
+  assert.deepEqual(writePoints([], { run: 'run', notes: [], step: 0, text: 'text' }), []);
 });
 
 test('the shortcuts list names T and E', () => {
@@ -104,6 +104,6 @@ test('a step\'s own points typed again, or cleared, save nothing, so a later cha
   assert.equal(ownText('phone call'), 'phone call');
   const own = saved(NOTES, [1, ownText('phone call', prompt)]);
   assert.deepEqual(texts(placePoints(own, 'run', NOTES)), [null, 'phone call', null, null]);
-  assert.deepEqual(writePoints(own, 'run', NOTES, 1, ownText('', prompt)), []);
-  assert.deepEqual(writePoints(own, 'run', NOTES, 1, ownText('Say it aloud\nTwo jobs', prompt)), []);
+  assert.deepEqual(writePoints(own, { run: 'run', notes: NOTES, step: 1, text: ownText('', prompt) }), []);
+  assert.deepEqual(writePoints(own, { run: 'run', notes: NOTES, step: 1, text: ownText('Say it aloud\nTwo jobs', prompt) }), []);
 });

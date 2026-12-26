@@ -1,6 +1,6 @@
 /**
  * The keys the "?" list shows (shortcuts.ts draws it), pure: only those that work with what is on the
- * page right now. **Keep it in step with the keys themselves**: visualizer-keys.ts, view-toggles.ts,
+ * page right now. **Keep it in step with the keys themselves**: visualizer-keys.ts, fullscreen.ts,
  * webcam.ts, prompter.ts.
  */
 import { PROMPTER_SHORTCUTS } from './prompter.js';

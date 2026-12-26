@@ -50,9 +50,10 @@ export class RunPoints {
 
   /** Saves a step's points; its own ones again, or none, save nothing. */
   write(step: number, text: string): void {
-    this.saved = writePoints(this.readSaved(), this.run, this.notes, step, ownText(text, this.prompts[step]));
+    const { run, notes } = this;
+    this.saved = writePoints(this.readSaved(), { run, notes, step, text: ownText(text, this.prompts[step]) });
     this.isUnsaved = !store(this.key, JSON.stringify(this.saved));
-    this.placed = placePoints(this.saved, this.run, this.notes);
+    this.placed = placePoints(this.saved, run, notes);
   }
 
   /** What storage holds now: another tab may have written since. If it can't be read, what is known here. */

@@ -70,10 +70,20 @@ export function placePoints(saved: readonly StepPoints[], run: string, notes: re
 /** What to save for a step that brings `prompt`: the text, or nothing when it is only those points again. */
 export const ownText = (text: string, prompt: readonly string[] = []): string => (pointLines(text).join('\n') === prompt.join('\n') ? '' : text);
 
-/** `saved` with step `index` of `run` holding `text` (nothing but spaces: no points), tied to its note. */
-export function writePoints(saved: readonly StepPoints[], run: string, notes: readonly string[], index: number, text: string): StepPoints[] {
-  const others = saved.filter((entry) => entry.run !== run || stepFor(entry, notes).index !== index);
-  const note = notes[index];
+/** A step's points as the presenter just wrote them. */
+export interface WrittenPoints {
+  /** The run, and the notes of all its steps. */
+  run: string;
+  notes: readonly string[];
+  /** The step's index. */
+  step: number;
+  text: string;
+}
+
+/** `saved` with that step holding that text (nothing but spaces: no points), tied to the step's note. */
+export function writePoints(saved: readonly StepPoints[], { run, notes, step, text }: WrittenPoints): StepPoints[] {
+  const others = saved.filter((entry) => entry.run !== run || stepFor(entry, notes).index !== step);
+  const note = notes[step];
   if (note === undefined || !text.trim()) return others;
-  return [...others, { run, note, nth: nthOf(notes, index), step: index, text }];
+  return [...others, { run, note, nth: nthOf(notes, step), step, text }];
 }

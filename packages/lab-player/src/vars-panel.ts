@@ -17,35 +17,49 @@ export interface VarsPanel {
   update(vars?: Record<string, unknown>, previous?: Record<string, unknown>): void;
 }
 
-export function createVarsPanel({ title = 'Variables' }: { title?: string } = {}): VarsPanel {
-  const list = h('dl', { class: 'vz-vars' });
-  const el = h('section', { class: 'vz-vars-panel', 'aria-label': title }, h('header', { class: 'vz-side-title' }, title), list);
-  const items = new Map<string, HTMLElement>();
+export const createVarsPanel = ({ title = 'Variables' }: { title?: string } = {}): VarsPanel => new VarsList(title);
 
-  return {
-    el,
-    update(vars = {}, previous = {}) {
-      const keys = Object.keys(vars);
-      el.hidden = keys.length === 0;
-      for (const [key, item] of items) {
-        if (!(key in vars)) {
-          item.remove();
-          items.delete(key);
-        }
-      }
-      for (const key of keys) {
-        let item = items.get(key);
-        if (!item) {
-          item = h('div', { class: 'vz-var' }, h('dt', {}, key), h('dd'));
-          items.set(key, item);
-        }
-        list.appendChild(item); // keeps the frame's key order
-        const text = format(vars[key]);
-        (item.querySelector('dd') as HTMLElement).textContent = text;
-        const changed = key in previous && format(previous[key]) !== text;
-        item.classList.toggle('is-changed', changed);
-        if (changed) replayClass(item, 'is-changed');
-      }
-    },
-  };
+type Vars = Record<string, unknown>;
+
+class VarsList implements VarsPanel {
+  readonly el: HTMLElement;
+  private readonly list = h('dl', { class: 'vz-vars' });
+  private readonly items = new Map<string, VarItem>();
+
+  constructor(title: string) {
+    this.el = h('section', { class: 'vz-vars-panel', 'aria-label': title }, h('header', { class: 'vz-side-title' }, title), this.list);
+  }
+
+  update(vars: Vars = {}, previous: Vars = {}): void {
+    const names = Object.keys(vars);
+    this.el.hidden = names.length === 0;
+    const items = names.map((name) => this.itemFor(name));
+    this.list.replaceChildren(...items.map((item) => item.el)); // the step's variables only, in its order
+    names.forEach((name, i) => {
+      const isChanged = name in previous && format(previous[name]) !== format(vars[name]);
+      items[i]?.show({ text: format(vars[name]), isChanged });
+    });
+  }
+
+  private itemFor(name: string): VarItem {
+    const item = this.items.get(name) ?? new VarItem(name);
+    this.items.set(name, item);
+    return item;
+  }
+}
+
+/** One variable: its name and its value now. */
+class VarItem {
+  readonly el: HTMLElement;
+  private readonly value = h('dd');
+
+  constructor(name: string) {
+    this.el = h('div', { class: 'vz-var' }, h('dt', {}, name), this.value);
+  }
+
+  show({ text, isChanged }: { text: string; isChanged: boolean }): void {
+    this.value.textContent = text;
+    this.el.classList.toggle('is-changed', isChanged);
+    if (isChanged) replayClass(this.el, 'is-changed');
+  }
 }

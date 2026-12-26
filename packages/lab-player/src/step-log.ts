@@ -9,11 +9,8 @@
  *   jump, playing, another run loaded. The same step shown again adds nothing.
  * - Leaving the page ends a running session, so its log still reaches the site.
  *
- * `createStepLog` is the recorder without a DOM (tested in Node); `createStepLogButton` is its button
- * in the controls (styles: `.vz-log*` in `css/player.css`).
+ * This is the recorder, without a DOM (tested in Node); its button in the controls: `step-log-button.ts`.
  */
-import { h } from '@akshayanimateddsa/visual-lab';
-import { ICONS } from './icons.js';
 
 /** One step shown while the log ran. */
 export interface StepLogEntry {
@@ -54,84 +51,68 @@ export interface StepLogRecorder {
 }
 
 /** Records which step was on screen when; `now` is the clock (epoch ms). */
-export function createStepLog(now: () => number = Date.now): StepLogRecorder {
-  let run = { name: '', titles: [] as string[] };
-  let index = 0;
-  let log: StepLog | null = null;
+export const createStepLog = (now: () => number = Date.now): StepLogRecorder => new Recorder(now);
 
-  const same = (a: { name: string; titles: string[] }): boolean =>
-    a.name === run.name && a.titles.length === run.titles.length && a.titles.every((title, i) => title === run.titles[i]);
+type LoggedRun = StepLog['runs'][number];
 
-  function add(): void {
-    if (!log || !run.titles.length) return;
-    let at = log.runs.findIndex(same);
-    if (at < 0) at = log.runs.push({ name: run.name, titles: [...run.titles] }) - 1;
-    const last = log.steps[log.steps.length - 1];
-    if (last?.run === at && last.step === index + 1) return;
-    log.steps.push({ run: at, step: index + 1, title: run.titles[index] ?? '', at: now() });
+class Recorder implements StepLogRecorder {
+  private run: LoggedRun = { name: '', titles: [] };
+  private index = 0;
+  private log: StepLog | null = null;
+
+  constructor(private readonly now: () => number) {}
+
+  get running(): boolean {
+    return this.log !== null;
   }
 
-  return {
-    get running() { return log !== null; },
-    get count() { return log?.steps.length ?? 0; },
-    load(name, titles) {
-      run = { name, titles: [...titles] };
-      index = 0;
-    },
-    show(next) {
-      index = next;
-      add();
-    },
-    start() {
-      if (log) return;
-      const at = now();
-      log = { version: 1, startedAt: at, endedAt: at, runs: [], steps: [] };
-      add();
-    },
-    stop() {
-      const done = log;
-      log = null;
-      if (done) done.endedAt = now();
-      return done;
-    },
-  };
+  get count(): number {
+    return this.log?.steps.length ?? 0;
+  }
+
+  load(name: string, titles: readonly string[]): void {
+    this.run = { name, titles: [...titles] };
+    this.index = 0;
+  }
+
+  show(index: number): void {
+    this.index = index;
+    if (this.log) this.add(this.log);
+  }
+
+  start(): void {
+    if (this.log) return;
+    const at = this.now();
+    this.log = { version: 1, startedAt: at, endedAt: at, runs: [], steps: [] };
+    this.add(this.log);
+  }
+
+  stop(): StepLog | null {
+    const done = this.log;
+    this.log = null;
+    if (done) done.endedAt = this.now();
+    return done;
+  }
+
+  /** Notes the step on screen, unless it is the one noted last. */
+  private add(log: StepLog): void {
+    const { run, index } = this;
+    if (!run.titles.length) return;
+    const place = placeOf(run, log.runs);
+    const step = index + 1;
+    const last = log.steps.at(-1);
+    if (last?.run === place && last.step === step) return;
+    log.steps.push({ run: place, step, title: run.titles[index] ?? '', at: this.now() });
+  }
 }
 
-/**
- * The recorder's button: a click starts a session, the next one ends it and hands its log to `onLog`.
- * While it runs the button shows a red dot and how many steps the log has. It has no key: a slip of the
- * hand must not end a lecture's log.
- */
-export function createStepLogButton(recorder: StepLogRecorder, onLog: (log: StepLog) => void): { el: HTMLButtonElement; update(): void } {
-  const count = h('span', { class: 'vz-log-count' });
-  const el = h('button', { class: 'vz-btn vz-tool vz-log', type: 'button' });
-  el.dataset['tool'] = 'step-log';
-  el.innerHTML = ICONS.stepLog;
-  el.append(count);
-
-  function update(): void {
-    const { running } = recorder;
-    el.setAttribute('aria-pressed', String(running));
-    el.title = running ? 'Stop the step log' : 'Step log: note when each step is on screen';
-    el.setAttribute('aria-label', el.title);
-    count.textContent = running ? String(recorder.count) : '';
-  }
-
-  function finish(): void {
-    const log = recorder.stop();
-    update();
-    if (log) onLog(log);
-  }
-
-  el.addEventListener('click', (event) => {
-    // The player ignores its keys while a button has the focus: after a mouse click, give it back to the box
-    // (first, so a dialog the site opens for the log gives it back there too).
-    if (event.detail > 0) el.closest<HTMLElement>('.vz')?.focus({ preventScroll: true });
-    if (recorder.running) finish();
-    else recorder.start();
-    update();
-  });
-  window.addEventListener('pagehide', finish);
-  update();
-  return { el, update };
+/** The run's place in `runs`, where it is put when it isn't there yet. */
+function placeOf(run: LoggedRun, runs: LoggedRun[]): number {
+  const place = runs.findIndex((other) => isSameRun(other, run));
+  if (place >= 0) return place;
+  runs.push({ name: run.name, titles: [...run.titles] });
+  return runs.length - 1;
 }
+
+const isSameRun = (a: LoggedRun, b: LoggedRun): boolean =>
+  a.name === b.name && a.titles.length === b.titles.length && a.titles.every((title, i) => title === b.titles[i]);
