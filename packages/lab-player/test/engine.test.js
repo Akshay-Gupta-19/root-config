@@ -64,6 +64,24 @@ describe("recording frames (createTrace)", () => {
     assert.deepEqual(t.frames[0].state.arr.values, [1, 2]);
     assert.equal(t.current("missing"), undefined);
   });
+
+  test("event is stored only when passed, and snapshots stay isolated without structuredClone", () => {
+    const saved = globalThis.structuredClone;
+    globalThis.structuredClone = undefined;
+    try {
+      const arr = [1, 2];
+      const t = createTrace();
+      t.step("plain", { arr: { values: arr } });
+      arr[0] = 9;
+      t.step("swap", { event: "swap", arr: { values: arr } });
+      assert.equal("event" in t.frames[0], false);
+      assert.equal(t.frames[1].event, "swap");
+      assert.deepEqual(t.frames[0].state.arr.values, [1, 2]);
+      assert.deepEqual(t.frames[1].state.arr.values, [9, 2]);
+    } finally {
+      globalThis.structuredClone = saved;
+    }
+  });
 });
 
 describe("playback (createPlayer)", () => {

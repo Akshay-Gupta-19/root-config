@@ -2,7 +2,7 @@
 // escaped, so code can never inject markup.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { highlightJava } from '../dist/index.js';
+import { highlightJava, tokenizeJava } from '../dist/index.js';
 
 test('keywords, types, numbers, strings, calls and comments get their tok-* classes', () => {
   const html = highlightJava('return map.get("a") + 42; // done');
@@ -12,6 +12,22 @@ test('keywords, types, numbers, strings, calls and comments get their tok-* clas
   assert.match(html, /<span class="tok-num">42<\/span>/);
   assert.match(html, /<span class="tok-com">\/\/ done<\/span>$/);
   assert.match(highlightJava('Map<String, Integer> seen'), /<span class="tok-type">Map<\/span>&lt;<span class="tok-type">String<\/span>/);
+});
+
+test('tokenizeJava preserves every character and tags keywords, types, calls, numbers, strings and comments', () => {
+  const line = 'int x = map.get("hi") + 7; // note';
+  const tokens = tokenizeJava(line);
+  assert.equal(tokens.map((t) => t.text).join(''), line);
+  assert.deepEqual(
+    tokens.filter((t) => t.kind !== 'plain'),
+    [
+      { kind: 'type', text: 'int' },
+      { kind: 'fn', text: 'get' },
+      { kind: 'str', text: '"hi"' },
+      { kind: 'num', text: '7' },
+      { kind: 'com', text: '// note' },
+    ],
+  );
 });
 
 test('records and enums are keywords (Java 21)', () => {

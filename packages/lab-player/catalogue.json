@@ -3,6 +3,8 @@
   "player": {
     "createVisualizer": "Mounts the whole player in an element: header, panels of views, operation pop-up, legend, step note, code and variables, controls, shortcuts, fullscreen modes.",
     "createTrace": "Records an algorithm run as snapshot frames: each step deep-copies its state; panel state carries over and is replaced, never merged.",
+    "deepClone": "Deep-clones plain state using structuredClone when available, with a fallback for runtimes without it such as Hermes.",
+    "inferStepEvent": "Infers a semantic StepEvent (compare, swap, shift, insert, remove, found, error, step) between consecutive frames for haptics and motion.",
     "createPlayer": "Playback over a fixed frame list (play, pause, step, seek, speed); emits frame and state events; big jumps are instant.",
     "SPEEDS": "The playback speeds offered: 0.5× to 3×."
   },
@@ -12,6 +14,7 @@
     "createCopyButton": "A button that copies the text a function gives when clicked, then shows a tick for a moment; optional label. The code panel's, for a view that draws code itself.",
     "createVarsPanel": "The variables in scope, marking the ones changed since the previous frame.",
     "highlightJava": "One line of Java as HTML with tok-* spans (comments, strings, numbers, keywords, types, calls).",
+    "tokenizeJava": "One line of Java split into plain syntax tokens (plain, com, str, num, kw, type, fn) for web and native code views.",
     "createLegend": "A ul.vz-legend: one tone swatch and label per item.",
     "createWebcam": "The webcam over the box: a button (W) in the controls, then minimise (M) and full screen (Z); off until the viewer turns it on, nothing recorded.",
     "webcamStep": "The webcam's state change for W, M, Z and the camera ending (off, standard, minimised, full screen).",

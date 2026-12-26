@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The library adds nothing to an app's manifest: the app declares its own activity (README). -->
-<manifest />

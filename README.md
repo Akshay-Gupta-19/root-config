@@ -12,9 +12,6 @@ Public collection of shared npm packages for the workspace, published under `@ak
 - [`@akshayanimateddsa/site-ui`](packages/site-ui/README.md): generic site components: an
   Outlook-style calendar (day, week, month) with 1:1 session booking, a modal dialog, an animated
   form, and the pure date, slot and answer-check maths behind them; themed with CSS variables.
-- [`@akshayanimateddsa/android-shell`](packages/android-shell/README.md): an Android app for a site
-  bundled in it (a full-screen WebView over the app's assets, links, fullscreen, back); Kotlin sources
-  an app builds from `node_modules`.
 Technical rules and the release process for agents: [`AGENTS.md`](AGENTS.md) (loaded by `CLAUDE.md` for Claude).
 
 | File | Purpose |
@@ -22,7 +19,6 @@ Technical rules and the release process for agents: [`AGENTS.md`](AGENTS.md) (lo
 | `tsconfig.base.json` | Strict TypeScript compiler options (canonical copy) |
 | `eslint.config.base.js` | Strict ESLint flat config (`typescript-eslint` strict + stylistic + the clean code rules) |
 | `eslint.clean-code.js` | The clean code rules a script can hold (function and file size, arguments, nesting, flag arguments, shared state), core ESLint rules only: also for plain JavaScript |
-| `detekt.yml` | The same clean code limits for Kotlin (detekt), kept equal to `eslint.clean-code.js` by `test/detekt.test.js` |
 | `dependency-rules.js` | Architecture rules for `dependency-cruiser`: no import cycles, layers, folders imported through their index |
 | `.prettierrc.json` | Formatting rules |
 | `.editorconfig` | Editor whitespace / line-ending rules |
@@ -73,7 +69,7 @@ Bump `version` in `package.json` in a PR; merging it into `main` publishes it
 (`.github/workflows/publish.yml`) through npm **trusted publishing**: no stored token.
 
 One-time setup per new package (npm account `akshayanimateddsa`; done for `root-config`,
-`visual-lab`, `docs-check`, `lab-player` and `site-ui`; `android-shell` still to do). A trusted publisher can only be set on a
+`visual-lab`, `docs-check`, `lab-player` and `site-ui`). A trusted publisher can only be set on a
 package that already exists, so the first publish is done once by hand, with two-factor
 authentication (npm no longer lets a token that bypasses 2FA publish directly):
 1. From a clean clone of `main`: `npm ci`, `npm run build`, `npm test`, then `npm login` as
@@ -101,30 +97,21 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
-- `lab-player`'s teleprompter, webcam and player split into small parts, for 0.10.0; pressing W again while the
-  browser asks for the camera now takes it back.
-- Browser tests for the rest of `lab-player` (teleprompter, webcam, page frame, control bar, side panels, fullscreen
-  modes), written before its remaining long functions are split.
-- `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start; it used to count as midnight.
-- `android-shell` 0.1.0 (new): Kotlin sources for an Android app that shows a site bundled in it: a
-  full-screen WebView serving the app's assets at a real https origin, links to other pages opened
-  outside, the page's fullscreen and back. Pure parts unit tested; `npm run test:android` runs them
-  and detekt (a CI step). First used by the DSA site's Android app.
-- `root-config` 0.3.0: `detekt.yml`, the clean code limits for Kotlin, kept equal to the ESLint ones
-  by a test; `.editorconfig` gives Kotlin four-space indents.
-- `site-ui` 0.2.1 and `lab-player` 0.9.1: the calendar, the booking calendar and the visualizer split
-  into small files with one job each; browser tests for all three.
-- `root-config` 0.2.0 (breaking): the clean code rules, in the base config and alone at
-  `./clean-code`; `./dependency-rules` for `dependency-cruiser`.
+- Removed the unpublished Kotlin WebView shell (`packages/android-shell`, `detekt.yml`, Kotlin CI) in
+  `root-config` 0.4.0 in favour of a native React Native (Expo) + Skia renderer.
+- `visual-lab` 0.3.0: headless `layoutArray` scene geometry and Midnight/tone/pointer hex palette
+  constants (tested against `css/tokens.css`), shared by web and native renderers.
+- `lab-player` 0.10.0: pure `tokenizeJava` (backing `highlightJava`), optional `Frame.event`,
+  `inferStepEvent` for haptics/animation cues, and a Hermes-safe deep-clone fallback in `createTrace`,
+  plus the PR #44 split of teleprompter, webcam and player.
+- `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start.
 
 **Current state**
-- On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
-  `visual-lab` 0.2.1, `lab-player` 0.9.1, `docs-check` 0.2.0, `site-ui` 0.2.2. `root-config` 0.3.0
-  publishes on merge; `android-shell` 0.1.0 needs its first publish by hand ("Releasing").
+- On npm, released through trusted publishing (no token stored): `root-config` 0.4.0,
+  `visual-lab` 0.3.0, `lab-player` 0.10.0, `docs-check` 0.2.0, `site-ui` 0.2.2 (publishing on merge).
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
-  site vendors `site-ui` for its `/calendar`.
+  site vendors `site-ui` for its `/calendar` and forms.
 
 **Next steps**
-- First publish of `android-shell` by hand, then its trusted publisher.
-- Shorten `eslint-suppressions.json` further: `lab-player`'s prompter, webcam and player, then `visual-lab`'s views.
-- The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.
+- Extract `@akshayanimateddsa/lab-native` once Vertical Slice 1 (Expo + Skia) is verified on device.
+- Shorten `eslint-suppressions.json` further across `visual-lab`, `docs-check` and `site-ui`.

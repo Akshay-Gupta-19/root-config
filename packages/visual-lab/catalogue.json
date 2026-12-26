@@ -8,6 +8,12 @@
     "NodeLinkView": "The node-edge engine the graph, tree and call tree use: shapes, tones, edges, pointers, icons, badges, tweened geometry."
   },
   "helpers": {
+    "layoutArray": "Pure headless layout calculator turning ArrayState into positioned slots, items, pointers, windows and arrows with Midnight colours.",
+    "MIDNIGHT_PALETTE": "Midnight colour palette hex/rgba constants matching css/tokens.css.",
+    "TONE_HEX": "Concrete Midnight hex colour for each semantic tone name (including aliases).",
+    "POINTER_HEX": "Default Midnight hex colour for each common pointer name.",
+    "resolveToneColor": "Resolves a semantic tone name to its Midnight hex colour.",
+    "resolvePointerColor": "Resolves a pointer's Midnight hex colour from its tone or name.",
     "edgeKey": "The edgeTones key of an edge between two vertices (directed or not).",
     "undirectedKey": "The id of an undirected edge, the same either way round.",
     "normalizePointers": "Pointer state in short or long form to a list ready to draw.",
