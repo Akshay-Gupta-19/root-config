@@ -99,6 +99,8 @@ _Last updated: 2026-12-26_
 **Recent changes**
 - Browser tests for every view of `visual-lab`, which had none, and for `site-ui`'s dialog and form, written before their
   remaining long functions are split.
+- `lab-player` 0.12.0: the code panel can show several files as tabs, Java or plain text; a step opens the one it names, and
+  the copy button copies the open one. A run with one listing looks as before.
 - `lab-player` 0.11.0: the rest of the package in small parts, with browser tests for all of it; nothing of it is left on
   the list of old violations. Breaking: `writePoints` takes one object. Fix: C and B no longer show an empty screen in a
   lab without code.
@@ -114,7 +116,7 @@ _Last updated: 2026-12-26_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.4.0,
-  `visual-lab` 0.3.0, `lab-player` 0.11.0, `docs-check` 0.2.0, `site-ui` 0.2.2.
+  `visual-lab` 0.3.0, `lab-player` 0.12.0, `docs-check` 0.2.0, `site-ui` 0.2.2.
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar` and forms.
 

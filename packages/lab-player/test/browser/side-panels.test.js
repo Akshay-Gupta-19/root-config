@@ -1,5 +1,5 @@
 // The side column's panels and the message block in a real browser: code lines, marks, copying and text
-// size (src/code-panel.ts), variables (src/vars-panel.ts), the callout (src/callout-view.ts).
+// size (src/code-panel.ts), several files as tabs (src/code-tabs.ts), variables (src/vars-panel.ts), the callout (src/callout-view.ts).
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startBrowser, texts } from '../../../../test/browser/harness.js';
@@ -59,6 +59,87 @@ describe('the code panel', () => {
     await page.reload();
     await mountLab(page);
     assert.equal(await size(), '0.77rem', 'a size that is not in the list is the default');
+  });
+});
+
+describe('several files in the code panel', () => {
+  const FILES = [
+    { title: 'Prompt', source: '\nAdd 5% off for 10 or more.\n  return <long> only\n', language: 'text' },
+    { title: 'Draft', source: 'long total = 0;\nreturn total;' },
+  ];
+  const step = (line, file) => ({ note: 'n', line, vars: {}, tone: 'info', state: {}, ...(file ? { file } : {}) });
+  const openFiles = (options = {}) => open({ code: undefined, files: FILES, frames: [step(1), step([1, 2], 'Draft'), step(null, 'Draft')], ...options });
+  const tabs = (page) => page.locator('.vz-code-tab').evaluateAll((els) => els.map((el) => [el.textContent, el.getAttribute('aria-pressed')]));
+  const next = (page) => page.evaluate(() => window.viz.player.next());
+
+  test('each file is a tab, and a step opens the one it names with its lines lit', async () => {
+    const page = await openFiles();
+    assert.deepEqual([await tabs(page), await lines(page, '.is-current')], [[['Prompt', 'true'], ['Draft', 'false']], ['Add 5% off for 10 or more.']]);
+    await next(page);
+    assert.deepEqual([await tabs(page), await lines(page, '.is-current')], [[['Prompt', 'false'], ['Draft', 'true']], ['long total = 0;', 'return total;']]);
+    await next(page);
+    assert.deepEqual([await lines(page), await lines(page, '.is-current')], [['long total = 0;', 'return total;'], []]);
+    await page.evaluate(() => window.viz.player.seek(0));
+    assert.deepEqual(await tabs(page), [['Prompt', 'true'], ['Draft', 'false']], 'and backwards');
+  });
+
+  test('a click opens another file until the next step; the lines light only in the step\'s own file, and the arrow keys still step', async () => {
+    const page = await openFiles();
+    await page.locator('.vz-code-tab', { hasText: 'Draft' }).click();
+    assert.deepEqual([await lines(page), await lines(page, '.is-current')], [['long total = 0;', 'return total;'], []]);
+    await page.locator('.vz-code-tab', { hasText: 'Prompt' }).click();
+    assert.deepEqual(await lines(page, '.is-current'), ['Add 5% off for 10 or more.']);
+    await page.keyboard.press('ArrowRight');
+    assert.deepEqual([await page.locator('.vz-counter').textContent(), await tabs(page)], ['Step 2 / 3', [['Prompt', 'false'], ['Draft', 'true']]]);
+  });
+
+  test('where not all tabs fit, the open one is brought into view', async () => {
+    const files = Array.from({ length: 12 }, (_, i) => ({ title: `Draft number ${i + 1}`, source: `step${i + 1}();` }));
+    const page = await openFiles({ files, frames: [step(1), step(1, 'Draft number 12')] });
+    await next(page);
+    await page.waitForFunction(() => {
+      const row = document.querySelector('.vz-code-tabs').getBoundingClientRect();
+      const tab = document.querySelector('.vz-code-tab[aria-pressed="true"]').getBoundingClientRect();
+      return tab.left >= row.left - 1 && tab.right <= row.right + 1;
+    });
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+  });
+
+  test('a text file has no colours and is shown as written; a Java file has them', async () => {
+    const page = await openFiles();
+    assert.deepEqual([await page.locator('.vz-code li').evaluateAll((els) => els.map((el) => el.textContent)), await page.locator('.vz-code li span').count()], [['Add 5% off for 10 or more.', '  return <long> only'], 0]);
+    await next(page);
+    assert.ok(await page.locator('.vz-code .tok-kw').count() > 0);
+  });
+
+  test('the copy button copies the open file only', async () => {
+    const page = await openFiles({ before: 'navigator.clipboard.writeText = async (text) => { window.copied = text; };' });
+    await tool(page, 'copy-code').click();
+    await page.waitForFunction(() => window.copied === 'Add 5% off for 10 or more.\n  return <long> only');
+    await next(page);
+    await tool(page, 'copy-code').click();
+    await page.waitForFunction(() => window.copied === 'long total = 0;\nreturn total;');
+  });
+
+  test('a run may bring other files, one file or one listing: one has no tabs, and none hides the panel', async () => {
+    const page = await openFiles();
+    const load = (options) => page.evaluate((o) => window.viz.load([{ note: 'n', line: 1, vars: {}, tone: 'info', state: {} }], o), options);
+    const look = async () => [await page.locator('.vz-code-head > span').first().textContent(), await page.locator('.vz-code-tabs').isVisible(), await lines(page)];
+    assert.equal((await look())[0], 'Files');
+    await load({ files: [{ title: 'Order.java', source: 'record Order() {}' }] });
+    assert.deepEqual(await look(), ['Order.java', false, ['record Order() {}']]);
+    await load({ code: 'a();', codeTitle: 'Main.java' });
+    assert.deepEqual(await look(), ['Main.java', false, ['a();']]);
+    await load({ files: FILES });
+    assert.deepEqual((await look()).slice(0, 2), ['Files', true]);
+    await load({ files: [] });
+    assert.equal(await page.locator('.vz-side').isVisible(), false);
+  });
+
+  test('a step that opens a file the run doesn\'t have fails with both names', async () => {
+    const page = await openFiles();
+    const message = await page.evaluate(() => { try { window.viz.load([{ note: 'n', line: 1, file: 'Test', vars: {}, tone: 'info', state: {} }]); return ''; } catch (error) { return error.message; } });
+    assert.equal(message, 'a step opens "Test", but the code panel has "Prompt", "Draft"');
   });
 });
 

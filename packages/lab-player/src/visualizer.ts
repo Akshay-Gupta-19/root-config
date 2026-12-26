@@ -38,14 +38,14 @@ import { readConfig, type LoadOptions, type RenderContext, type Visualizer, type
 import { listenForKeys } from './visualizer-keys.js';
 import { createWebcam, type Webcam } from './webcam.js';
 
-export type { Complexity, LoadOptions, PanelComponent, PanelSpec, RenderContext, Visualizer, VisualizerConfig } from './visualizer-config.js';
+export type { CodeOptions, Complexity, LoadOptions, PanelComponent, PanelSpec, RenderContext, Visualizer, VisualizerConfig } from './visualizer-config.js';
 
 export function createVisualizer(root: HTMLElement, config: VisualizerConfig): Visualizer {
   const settings = readConfig(root, config);
   const box = new LabBox(settings);
   root.replaceChildren(box.el);
   box.describe(settings);
-  box.side.setCode(settings.code, settings.codeTitle);
+  box.side.setCode(settings);
   if (settings.frames.length) box.load(settings.frames);
   return { el: box.el, player: box.player, load: (frames, options) => box.load(frames, options) };
 }
@@ -140,13 +140,13 @@ class LabBox {
 
   /** Replaces the run and shows its first step. */
   load(frames: readonly Frame[], options: LoadOptions = {}): void {
-    const { code, codeTitle, marks } = options;
+    const { marks } = options;
     this.describe(options);
     this.op.load(frames, options.op ?? null);
     this.note.load(frames);
     this.loadPresenter(options.run ?? options.title ?? this.settings.title, frames);
-    if (code !== undefined) this.side.setCode(code, codeTitle);
-    if (code !== undefined || marks !== undefined) this.side.codePanel.mark(marks);
+    this.side.setCode(options);
+    if (marks !== undefined) this.side.codePanel.mark(marks);
     this.player.load(frames);
     this.fit.soon();
   }
