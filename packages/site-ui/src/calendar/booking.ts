@@ -43,6 +43,7 @@ class MountedBooking {
   mode: BookingMode;
   private data: BookingData | null = null;
   private kindId: string | null = null; // the student's chosen session kind
+  private loads = 0; // how many loads were started
   private readonly formats: Formats;
   private readonly now: () => number;
   private readonly status = el('p', { class: 'ui-status', role: 'status' }, 'Loading…');
@@ -76,13 +77,21 @@ class MountedBooking {
     void this.reload();
   }
 
-  /** Loads the data for the mode on screen and draws it; what went wrong is said in the sidebar. */
+  /**
+   * Loads the data for the mode on screen and draws it; what went wrong is said in the sidebar. Only
+   * the newest load counts: an older one that answers late may be for the mode just left.
+   */
   async reload(): Promise<void> {
+    this.loads += 1;
+    const load = this.loads;
     try {
-      this.data = await this.options.load(this.mode);
+      const data = await this.options.load(this.mode);
+      if (load !== this.loads) return;
+      this.data = data;
       this.keepKindBookable();
       this.showStatus('');
     } catch (problem) {
+      if (load !== this.loads) return;
       this.showProblem(problem);
     }
     this.draw();
