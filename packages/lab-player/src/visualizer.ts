@@ -96,7 +96,7 @@ class LabBox {
   }
 
   private createControlBar(): HTMLElement {
-    const { buttons } = new FullscreenModes(this.el, (mode) => this.enterMode(mode));
+    const { buttons } = new FullscreenModes(this.el, { onChange: (mode) => this.enterMode(mode), hasCode: () => this.side.hasContent() });
     this.side.codePanel.addTool(buttons.code);
     this.side.codePanel.addTool(buttons['code-frame']);
     const shortcuts = new ShortcutsHelp(this.el, () => this.shortcuts());

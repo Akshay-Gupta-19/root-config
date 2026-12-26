@@ -486,7 +486,7 @@
   color: var(--cyan);
 }
 
-/* The step log's button (step-log.ts): wider while it runs, for the number of steps logged, its dot red. */
+/* The step log's button (step-log-button.ts): wider while it runs, for the number of steps logged, its dot red. */
 .vz .vz-log { width: auto; min-width: 40px; padding: 0 9px; grid-auto-flow: column; gap: 6px; }
 .vz-log-count { font: 600 0.8rem var(--font-mono, monospace); }
 .vz-log-count:empty { display: none; }

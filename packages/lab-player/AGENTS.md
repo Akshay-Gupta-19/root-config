@@ -44,8 +44,11 @@ this package never draws a data structure.
   unchanged; colours come from the page's tokens and `--lab-accent` / `--lab-accent-2` /
   `--lab-gradient`, never fixed values.
 - `src/visualizer.ts` only puts the parts together and passes each step and mode on; a part (header, stage, note, pop-up,
-  side column, page form, fit, step length, keys) has a file of its own and knows nothing of the others' insides.
-- A key added to the visualizer (`src/visualizer-keys.ts`) is added to its "?" list in `src/shortcut-list.ts`; keys stop while the
+  side column, page form, fit, step length, fullscreen modes, keys) has a file of its own and knows nothing of the others' insides.
+- Shared pieces, never written again in a part: `storage.ts` (what a browser keeps, or refuses to), `tool-button.ts` (a
+  control bar button and its name), `key-events.ts` (what a key listener asks first).
+- C and B (the code modes) open only while there is code or variables to show: without, the screen would be empty.
+- A key added to the visualizer (`src/visualizer-keys.ts`, or `src/fullscreen.ts` for a mode) is added to its "?" list in `src/shortcut-list.ts`; keys stop while the
   list is open, and letter keys ignore Ctrl / Alt / Cmd (Ctrl+C copies).
 
 ## Gotchas

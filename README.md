@@ -101,10 +101,9 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
-- `lab-player`'s teleprompter, webcam and player split into small parts, for 0.10.0; pressing W again while the
-  browser asks for the camera now takes it back.
-- Browser tests for the rest of `lab-player` (teleprompter, webcam, page frame, control bar, side panels, fullscreen
-  modes), written before its remaining long functions are split.
+- `lab-player` 0.10.0: the whole package in small parts, with browser tests for all of it; nothing of it is left on the
+  list of old violations. Breaking: `writePoints` takes one object. Two fixes: C and B no longer show an empty
+  screen in a lab without code, and W pressed again while the browser asks for the camera takes it back.
 - `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start; it used to count as midnight.
 - `android-shell` 0.1.0 (new): Kotlin sources for an Android app that shows a site bundled in it: a
   full-screen WebView serving the app's assets at a real https origin, links to other pages opened
@@ -118,13 +117,12 @@ _Last updated: 2026-12-26_
   `./clean-code`; `./dependency-rules` for `dependency-cruiser`.
 
 **Current state**
-- On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
-  `visual-lab` 0.2.1, `lab-player` 0.9.1, `docs-check` 0.2.0, `site-ui` 0.2.2. `root-config` 0.3.0
-  publishes on merge; `android-shell` 0.1.0 needs its first publish by hand ("Releasing").
+- On npm, released through trusted publishing (no token stored): `root-config` 0.3.0,
+  `visual-lab` 0.2.1, `lab-player` 0.10.0, `docs-check` 0.2.0, `site-ui` 0.2.2. `android-shell` 0.1.0 needs its first publish by hand ("Releasing").
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar`.
 
 **Next steps**
 - First publish of `android-shell` by hand, then its trusted publisher.
-- Shorten `eslint-suppressions.json` further: `lab-player`'s prompter, webcam and player, then `visual-lab`'s views.
+- Shorten `eslint-suppressions.json` further: `visual-lab`'s views (23), `docs-check` (8), `site-ui` (6).
 - The DSA site vendors `site-ui` 0.2.0 and moves its registration, review and influencer forms onto it.

@@ -41,14 +41,20 @@ const MODES: Record<Mode, ModeSpec> = {
 };
 const MODE_NAMES = Object.keys(MODES) as Mode[];
 
+export interface FullscreenOptions {
+  /** Runs after every change, and once at the start. */
+  onChange: (mode: FullscreenMode) => void;
+  /** Whether there is code (or variables) to show now: without, the code modes would show nothing and don't open. */
+  hasCode: () => boolean;
+}
+
 export class FullscreenModes {
   /** One per mode; those of the code modes go in the code panel's header. */
   readonly buttons: Record<Mode, HTMLButtonElement>;
   private mode: FullscreenMode = null;
   private isOverlay = false;
 
-  /** `onChange(mode)` runs after every change, and once now. */
-  constructor(private readonly box: HTMLElement, private readonly onChange: (mode: FullscreenMode) => void) {
+  constructor(private readonly box: HTMLElement, private readonly options: FullscreenOptions) {
     this.buttons = { wide: this.createButton('wide'), frame: this.createButton('frame'), code: this.createButton('code'), 'code-frame': this.createButton('code-frame') };
     document.addEventListener('fullscreenchange', () => this.render());
     box.addEventListener('keydown', (event) => this.handleKey(event));
@@ -71,7 +77,8 @@ export class FullscreenModes {
   }
 
   private toggle(mode: Mode): void {
-    void (this.mode === mode ? this.exit() : this.enter(mode));
+    if (this.mode === mode) void this.exit();
+    else if (!isCodeMode(mode) || this.options.hasCode()) void this.enter(mode);
   }
 
   private isOn(): boolean {
@@ -114,7 +121,7 @@ export class FullscreenModes {
     classList.toggle('is-pseudo-fullscreen', isOverlay);
     document.documentElement.classList.toggle('vz-lock-scroll', isOverlay);
     for (const name of MODE_NAMES) this.renderButton(name);
-    this.onChange(mode);
+    this.options.onChange(mode);
   }
 
   private renderButton(name: Mode): void {
