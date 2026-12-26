@@ -23,12 +23,13 @@ export interface TypedAvailability {
   until: string;
 }
 
-/** The block that was typed in; throws what is wrong with it. An end at 00:00, or left empty, is the end of the day. */
+/** The block that was typed in; throws what is wrong with it. An end at 00:00 is the end of the day. */
 export function readAvailability(typed: TypedAvailability, timeZone: string): NewAvailability {
   const { day, repeatWeekly, until } = typed;
   const startMinute = minutesOf(typed.from);
-  const endMinute = minutesOf(typed.to) || DAY_MINUTES;
-  if (!day || Number.isNaN(startMinute)) throw new Error('Fill in the day and both times.');
+  const typedEnd = minutesOf(typed.to);
+  const endMinute = typedEnd === 0 ? DAY_MINUTES : typedEnd;
+  if (!day || Number.isNaN(startMinute) || Number.isNaN(endMinute)) throw new Error('Fill in the day and both times.');
   if (endMinute <= startMinute) throw new Error('The end time must be after the start time.');
   if (repeatWeekly && until && until < day) throw new Error('"Until" must be on or after the day.');
   return {

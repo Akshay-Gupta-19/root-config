@@ -49,6 +49,7 @@ test('a new block that makes no sense is refused with the reason', () => {
   const typed = { day: '2026-06-18', from: '10:00', to: '11:00', repeatWeekly: true, until: '' };
   assert.throws(() => readAvailability({ ...typed, day: '' }, timeZone), /Fill in the day/);
   assert.throws(() => readAvailability({ ...typed, from: '' }, timeZone), /Fill in the day/);
+  assert.throws(() => readAvailability({ ...typed, to: '' }, timeZone), /Fill in the day/, 'an empty end is not midnight');
   assert.throws(() => readAvailability({ ...typed, to: '09:00' }, timeZone), /after the start/);
   assert.throws(() => readAvailability({ ...typed, until: '2026-06-01' }, timeZone), /on or after the day/);
 });

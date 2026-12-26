@@ -204,6 +204,9 @@ describe('new availability', () => {
     await field(page, 'from').fill('');
     await refused('Fill in the day and both times.');
     await field(page, 'from').fill('12:00');
+    await field(page, 'to').fill('');
+    await refused('Fill in the day and both times.');
+    await field(page, 'to').fill('11:00');
     await refused('The end time must be after the start time.');
     await field(page, 'to').fill('13:00');
     await field(page, 'repeat').check();

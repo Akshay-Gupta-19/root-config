@@ -101,6 +101,7 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start; it used to count as midnight.
 - `android-shell` 0.1.0 (new): Kotlin sources for an Android app that shows a site bundled in it: a
   full-screen WebView serving the app's assets at a real https origin, links to other pages opened
   outside, the page's fullscreen and back. Pure parts unit tested; `npm run test:android` runs them
@@ -114,7 +115,7 @@ _Last updated: 2026-12-26_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
-  `visual-lab` 0.2.1, `lab-player` 0.9.1, `docs-check` 0.2.0, `site-ui` 0.2.1. `root-config` 0.3.0
+  `visual-lab` 0.2.1, `lab-player` 0.9.1, `docs-check` 0.2.0, `site-ui` 0.2.2. `root-config` 0.3.0
   publishes on merge; `android-shell` 0.1.0 needs its first publish by hand ("Releasing").
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar`.
