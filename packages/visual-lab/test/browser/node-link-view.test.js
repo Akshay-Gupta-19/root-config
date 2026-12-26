@@ -123,6 +123,22 @@ test('two edges running opposite ways bend apart; a self-loop is drawn only when
   ]);
 });
 
+test('an edge to a node that isn\'t there is left out, also when that node was there a step ago', async () => {
+  const page = await open();
+  const edges = await page.evaluate(async ({ viewBox, nodes }) => {
+    const view = await mount('NodeLinkView');
+    const step = (shown) => ({ viewBox, nodes: shown, edges: [{ from: 'a', to: 'b', label: 'x' }, { from: 'b', to: 'a', directed: true }] });
+    const count = () => view.el.querySelectorAll('.nl-edge').length;
+    const counts = [];
+    for (const shown of [nodes.slice(0, 1), nodes, nodes.slice(1)]) {
+      await drawn(view, step(shown));
+      counts.push(count());
+    }
+    return counts;
+  }, { viewBox: BOX, nodes: PAIR });
+  assert.deepEqual(edges, [0, 2, 0]);
+});
+
 test('pointers stack over or under their node; one at a node that isn\'t there is left out', async () => {
   const pointers = await draw({ nodes: PAIR, pointers: [{ name: 'curr', at: 'a' }, { name: 'prev', at: 'a', label: 'p' }, { name: 'low', at: 'b', side: 'bottom', tone: 'done' }, { name: 'x', at: 'zz' }] },
     (el) => [...el.querySelectorAll('.nl-pointer')].map((g) => [g.textContent, ...attrs(g.querySelector('text'), 'x', 'y'), g.querySelector('path').getAttribute('d'), g.style.getPropertyValue('--ptr')]));
@@ -147,6 +163,28 @@ test('elements are kept by id and painted in the state\'s order, however it was 
     return { ...two, turned: [labels('.nl-node'), labels('.nl-edge')] };
   }, BOX);
   assert.deepEqual(order, { nodes: 'c,a', edges: 'ca', kept: true, ids: ['a', 'c'], turned: ['c,b,a', 'cb,ba'] });
+});
+
+test('a node whose shape or size changes is drawn anew in its place, and its edges reach the new border', async () => {
+  const page = await open();
+  const seen = await page.evaluate(async (viewBox) => {
+    const view = await mount('NodeLinkView');
+    const step = (more) => ({ viewBox, nodes: [{ id: 'a', x: 50, y: 100, ...more }, { id: 'b', x: 250, y: 100 }], edges: [{ from: 'a', to: 'b' }] });
+    const read = () => { const g = view.nodeEls.get('a'); return [g.getAttribute('class'), g.firstChild.children.length, ...attrs(g.querySelector('.nl-shape'), 'r', 'width').filter(Boolean), g.querySelector('.nl-sub').getAttribute('y'), view.el.querySelector('.nl-line').getAttribute('d').split(' ')[0]]; };
+    await drawn(view, step({}));
+    const el = view.nodeEls.get('a');
+    const reads = [];
+    for (const more of [{ r: 30 }, { shape: 'box' }, { shape: 'box', w: 100, h: 20 }, { shape: 'list', w: 100 }, {}]) {
+      await drawn(view, step(more));
+      reads.push(read());
+    }
+    return { reads, kept: el === view.nodeEls.get('a') };
+  }, BOX);
+  assert.deepEqual(seen.reads, [
+    ['nl-node nl-node--circle', 2, '30', '51', 'M80,100'], ['nl-node nl-node--box', 1, '64', '36', 'M82,100'], ['nl-node nl-node--box', 1, '100', '26', 'M100,100'],
+    ['nl-node nl-node--list', 3, '100', '36', 'M100,100'], ['nl-node nl-node--circle', 2, '22', '43', 'M72,100'],
+  ]);
+  assert.equal(seen.kept, true, 'it is still the same node');
 });
 
 test('between steps nodes, their edges, pointers and the zoom move together, and what is new or gone fades', async () => {

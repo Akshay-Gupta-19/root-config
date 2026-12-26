@@ -18,6 +18,7 @@
  */
 import { NodeLinkView, type EdgeSpec, type Id, type NodeSpec, type UpdateContext } from './node-link-view.js';
 import type { PointersState } from './pointers.js';
+import { layoutTree, type TreeLayout, type TreePlace } from './tree-layout.js';
 
 export interface TreeNode {
   id: Id;
@@ -46,6 +47,10 @@ export interface TreeOptions {
   radius?: number;
 }
 
+const PAD = 40;
+/** Room over the root for a pointer's name. */
+const HEADROOM = 14;
+
 export class TreeView {
   readonly el: SVGSVGElement;
   private readonly levelGap: number;
@@ -61,60 +66,26 @@ export class TreeView {
 
   update(state: TreeState = {}, ctx?: UpdateContext): void {
     const nodes = state.nodes ?? [];
-    const byId = new Map(nodes.map((n) => [String(n.id), n]));
-    const rootId = state.root ?? nodes[0]?.id;
-    const binary = nodes.some((n) => 'left' in n || 'right' in n);
-    const childrenOf = (n: TreeNode): readonly (Id | null)[] => (binary ? [n.left ?? null, n.right ?? null] : (n.children ?? []));
+    const layout = layoutTree(nodes, state.root ?? nodes[0]?.id);
+    const columns = Math.max(layout.columns, state.cols ?? 0);
+    const depth = Math.max(layout.depth, state.depth ?? 0);
+    const width = PAD * 2 + Math.max(0, columns - 1) * this.nodeGap;
+    const height = PAD * 2 + HEADROOM * 2 + depth * this.levelGap;
+    this.view.update({ viewBox: [0, 0, Math.max(width, 200), height], nodes: this.nodesOf(state, layout), edges: edgesOf(state, layout), pointers: state.pointers }, ctx);
+  }
 
-    // x by in-order position (binary) or by leaf order (n-ary); y by depth.
-    const placed = new Map<string, { x: number; depth: number }>();
-    let cursor = 0;
-    let maxDepth = 0;
-    const visit = (id: Id, depth: number): number | null => {
-      const n = byId.get(String(id));
-      if (!n || placed.has(String(id))) return null;
-      maxDepth = Math.max(maxDepth, depth);
-      let x: number;
-      if (binary) {
-        if (n.left != null) visit(n.left, depth + 1);
-        x = cursor++;
-        if (n.right != null) visit(n.right, depth + 1);
-      } else {
-        const xs = childrenOf(n).flatMap((k) => (k == null ? [] : [visit(k, depth + 1)])).filter((v): v is number => v != null);
-        const first = xs[0];
-        const last = xs[xs.length - 1];
-        x = first != null && last != null ? (first + last) / 2 : cursor++;
-      }
-      placed.set(String(id), { x, depth });
-      return x;
-    };
-    if (rootId != null) visit(rootId, 0);
-
-    const pad = 40;
-    const cols = Math.max(cursor, state.cols ?? 0);
-    const shift = binary ? 0 : ((cols - cursor) / 2) * this.nodeGap;
-    maxDepth = Math.max(maxDepth, state.depth ?? 0);
-    const viewNodes: NodeSpec[] = [];
-    const edges: EdgeSpec[] = [];
-    for (const [id, p] of placed) {
-      const n = byId.get(id);
-      if (!n) continue;
-      viewNodes.push({
-        id: n.id,
-        label: n.value ?? null,
-        x: pad + shift + p.x * this.nodeGap,
-        y: pad + 14 + p.depth * this.levelGap,
-        tone: state.tones?.[n.id],
-        sub: state.subs?.[n.id],
-        ring: !!state.rings?.[n.id],
-      });
-      childrenOf(n).forEach((child) => {
-        if (child != null && placed.has(String(child))) edges.push({ from: n.id, to: child, id: `${n.id}>${child}`, tone: state.edgeTones?.[`${n.id}>${child}`] });
-      });
-    }
-
-    const width = pad * 2 + Math.max(0, cols - 1) * this.nodeGap;
-    const height = pad * 2 + 28 + maxDepth * this.levelGap;
-    this.view.update({ viewBox: [0, 0, Math.max(width, 200), height], nodes: viewNodes, edges, pointers: state.pointers }, ctx);
+  private nodesOf({ cols, tones, subs, rings }: TreeState, { places, columns, isBinary }: TreeLayout<TreeNode>): NodeSpec[] {
+    // A binary tree keeps its columns; any other is centred in the run's.
+    const shift = isBinary ? 0 : (Math.max(columns, cols ?? 0) - columns) / 2;
+    const toSpec = ({ node: { id, value }, column, depth }: TreePlace<TreeNode>): NodeSpec => ({
+      id, label: value ?? null, tone: tones?.[id], sub: subs?.[id], ring: !!rings?.[id],
+      x: PAD + (shift + column) * this.nodeGap, y: PAD + HEADROOM + depth * this.levelGap,
+    });
+    return [...places.values()].map(toSpec);
   }
 }
+
+const edgesOf = ({ edgeTones }: TreeState, { places }: TreeLayout<TreeNode>): EdgeSpec[] =>
+  [...places.values()].flatMap(({ node, children }) => children
+    .filter((child) => places.has(String(child)))
+    .map((child) => ({ id: `${node.id}>${child}`, from: node.id, to: child, tone: edgeTones?.[`${node.id}>${child}`] })));

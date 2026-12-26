@@ -44,6 +44,13 @@ export interface CallTreeOptions {
   note?: readonly string[];
 }
 
+const PAD = 44;
+const NOTE_LINE = 22;
+/** Bends a link clearly to one side, even between neighbours (a bend is relative to the distance). */
+const LINK_ARC = 46;
+
+type CallSpec = NodeSpec & { id: Id };
+
 export class CallTreeView {
   readonly el: SVGSVGElement;
   private readonly colGap: number;
@@ -60,38 +67,47 @@ export class CallTreeView {
   }
 
   update(state: CallTreeState = {}, ctx?: UpdateContext): void {
-    const pad = 44;
-    const cols = Math.max(1, state.cols ?? 1);
-    const depth = state.depth ?? 0;
-    const lineH = 22;
-    const top = pad + (this.note.length ? this.note.length * lineH + 6 : 0); // the root's centre
-    const at = (n: CallNode): { x: number; y: number } => ({ x: pad + n.x * this.colGap, y: top + n.depth * this.levelGap });
     const calls = state.nodes ?? [];
-    const nodes: NodeSpec[] = calls.map((n) => ({ id: n.id, label: n.label ?? null, sub: n.sub, tone: n.tone, icon: n.icon, badge: n.badge, subIcon: n.subIcon, shape: 'box' as const, ...at(n) }));
-    const ids = new Set(nodes.map((n) => n.id));
-    const edges: EdgeSpec[] = calls
-      .filter((n): n is CallNode & { parent: Id } => n.parent != null && ids.has(n.parent))
-      .map((n) => ({ id: `${n.parent}>${n.id}`, from: n.parent, to: n.id, label: n.edge, tone: n.edgeTone }));
-    const byId = new Map(nodes.map((n) => [n.id, n]));
-    for (const l of state.links ?? []) {
-      const [a, b] = [byId.get(l.from), byId.get(l.to)];
-      if (!a || !b) continue;
-      // Arc clearly to one side, even between neighbours (bend is relative to the distance).
-      const bend = Math.max(0.25, 46 / (Math.hypot(b.x - a.x, b.y - a.y) || 1));
-      edges.push({ id: `link:${l.from}>${l.to}`, from: l.from, to: l.to, tone: l.tone, directed: true, dashed: true, bend });
-    }
-    let left = 0;
-    let right = Math.max(pad * 2 + (cols - 1) * this.colGap, 240);
-    const height = top + pad + depth * this.levelGap + 16;
-    // The note sits centred over the root (its slot is fixed for the run); widen the view to fit it.
-    const root = calls.find((n) => n.parent == null);
-    if (root && this.note.length) {
-      const x = at(root).x;
-      const half = Math.max(...this.note.map((line) => line.length)) * 4.4 + 12;
-      left = Math.min(left, x - half);
-      right = Math.max(right, x + half);
-      this.note.forEach((line, i) => nodes.push({ id: `note:${i}`, label: line, shape: 'text', w: half * 2, h: lineH, x, y: pad - 14 + i * lineH, tone: i ? 'muted' : null }));
-    }
-    this.view.update({ viewBox: [left, 0, right - left, height], nodes, edges }, ctx);
+    const nodes = calls.map((call) => this.nodeOf(call));
+    const root = nodes[calls.findIndex((call) => call.parent == null)];
+    const note = root ? this.noteOver(root) : [];
+    const right = Math.max(PAD * 2 + (Math.max(1, state.cols ?? 1) - 1) * this.colGap, 240);
+    // The root's slot is fixed for the run, so the note over it is too: widen the view to fit it.
+    const from = Math.min(0, ...note.map(({ x, w = 0 }) => x - w / 2));
+    const to = Math.max(right, ...note.map(({ x, w = 0 }) => x + w / 2));
+    const height = this.rootY() + PAD + (state.depth ?? 0) * this.levelGap + 16;
+    this.view.update({ viewBox: [from, 0, to - from, height], nodes: [...nodes, ...note], edges: [...branchesOf(calls), ...linksOf(state.links ?? [], nodes)] }, ctx);
   }
+
+  /** The root's centre, under the note. */
+  private rootY(): number {
+    return PAD + (this.note.length ? this.note.length * NOTE_LINE + 6 : 0);
+  }
+
+  private nodeOf({ id, label, sub, tone, icon, badge, subIcon, x, depth }: CallNode): CallSpec {
+    return { id, label: label ?? null, sub, tone, icon, badge, subIcon, shape: 'box', x: PAD + x * this.colGap, y: this.rootY() + depth * this.levelGap };
+  }
+
+  private noteOver({ x }: NodeSpec): NodeSpec[] {
+    const half = Math.max(...this.note.map((line) => line.length)) * 4.4 + 12;
+    return this.note.map((line, i) => ({ id: `note:${i}`, label: line, shape: 'text', w: half * 2, h: NOTE_LINE, x, y: PAD - 14 + i * NOTE_LINE, tone: i ? 'muted' : null }));
+  }
+}
+
+/** The edge from each call to the one that made it. */
+function branchesOf(calls: readonly CallNode[]): EdgeSpec[] {
+  const ids = new Set(calls.map(({ id }) => id));
+  return calls.flatMap(({ id, parent, edge, edgeTone }) =>
+    (parent != null && ids.has(parent) ? [{ id: `${parent}>${id}`, from: parent, to: id, label: edge, tone: edgeTone }] : []));
+}
+
+/** The dashed arrows between calls; one to a call not made yet is left out. */
+function linksOf(links: NonNullable<CallTreeState['links']>, nodes: readonly CallSpec[]): EdgeSpec[] {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  return links.flatMap(({ from, to, tone }) => {
+    const [a, b] = [byId.get(from), byId.get(to)];
+    if (!a || !b) return [];
+    const bend = Math.max(0.25, LINK_ARC / (Math.hypot(b.x - a.x, b.y - a.y) || 1));
+    return [{ id: `link:${from}>${to}`, from, to, tone, directed: true, dashed: true, bend }];
+  });
 }
