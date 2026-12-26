@@ -10,7 +10,7 @@ and how to use it: [`README.md`](README.md).
 - **Generic only:** no repository, folder or person is named in the code. What differs between
   repositories (ADR folders, list files, sibling repo names, examples to skip) comes from the
   `"docsCheck"` block of the checked repo's `package.json`, typed in `src/files.ts`.
-- **One function per check** in `src/checks.ts`, returning `Problem`s; `checkRepo` (`src/index.ts`)
+- **One function per check** in `src/checks.ts` (`adrs.ts` and `lists.ts` for the two long ones), returning `Problem`s; `checkRepo` (`src/index.ts`)
   runs them all. A new check gets a test with a sample repository that shows it firing and a
   correct one that shows it quiet (`test/checks.test.js`).
 - **False alarms are bugs:** when a real repo trips a check for something that isn't wrong, fix the

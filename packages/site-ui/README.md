@@ -13,7 +13,7 @@ CSS variable, so each site gives them its own theme. Every export is listed with
   - A student picks a session kind, sees the open slots and requests one.
 - **Slots** (`openSlots`, `isOpenSlot`, also at `@akshayanimateddsa/site-ui/slots` for servers):
   available time cut into sessions, minus taken times. A server checks a request with the same code.
-- **Dialog** (`openDialog`): a modal on `<dialog>` with async action buttons.
+- **Dialog** (`openDialog`): a modal on `<dialog>` with async action buttons; while one runs, the viewer can't close it.
 - **Animated form** (`createField`, `watchForm`): questions built from field definitions, fields
   that rise in one after another, a tick on each answered one, a shake on a wrong one. Every focus,
   keystroke and finished answer is reported, so a site can animate from the person's typing.

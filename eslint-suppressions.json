@@ -1,43 +1,4 @@
 {
-  "packages/docs-check/src/checks.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 3
-    },
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
-  "packages/site-ui/src/calendar/layout.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "packages/site-ui/src/dialog.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "packages/site-ui/src/form/check.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "packages/site-ui/src/form/form.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "packages/site-ui/test/layout.test.js": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "packages/visual-lab/src/array-view.ts": {
     "complexity": {
       "count": 1

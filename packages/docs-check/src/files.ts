@@ -1,9 +1,10 @@
 // Reads a repository for the checks: its file list (git's tracked and untracked files, honouring
 // .gitignore; a plain walk when the folder isn't a git repository), its settings from the
-// "docsCheck" block of package.json, and small path helpers. The checks themselves are in checks.ts.
+// "docsCheck" block of package.json. The checks themselves are in checks.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { asPrefix, foldersOf } from './repo-paths.js';
 
 /** The "docsCheck" block of a repository's package.json. Every field is optional. */
 export interface DocsCheckConfig {
@@ -69,10 +70,10 @@ export function readConfig(root: string): DocsCheckConfig {
 
 /** Loads a repository: its files (minus `config.ignore`) and its config. */
 export function loadRepo(root: string, config: DocsCheckConfig = readConfig(root)): Repo {
-  const ignore = (config.ignore ?? []).map((dir) => dir.replace(/\/$/, '') + '/');
+  const ignore = (config.ignore ?? []).map(asPrefix);
   const all = listFiles(root);
   const known = new Set(all);
-  const dirs = new Set(all.flatMap((file) => file.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
+  const dirs = foldersOf(all);
   return {
     root,
     files: all.filter((file) => !ignore.some((dir) => file.startsWith(dir))).sort(),

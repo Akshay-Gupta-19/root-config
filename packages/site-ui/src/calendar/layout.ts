@@ -52,32 +52,57 @@ export function eventsOnDay(events: readonly CalendarEvent[], key: DayKey, timeZ
  * each other, directly or through others, shares one column count).
  */
 export function layoutDay(events: readonly CalendarEvent[], key: DayKey, timeZone: string): DaySegment[] {
-  const span = daySpan(key, timeZone);
-  const minutesOf = (ms: number): number => (ms <= span.start ? 0 : ms >= span.end ? 1440 : minuteOfDay(ms, timeZone));
-  const segments: DaySegment[] = [];
-  let group: DaySegment[] = [];
-  let groupEnd = -Infinity;
-  const closeGroup = (): void => {
-    const columns = Math.max(1, ...group.map((s) => s.column + 1));
-    for (const segment of group) segment.columns = columns;
-    group = [];
-  };
-  for (const event of eventsOnDay(events, key, timeZone)) {
-    const top = minutesOf(event.start);
-    // A piece is at least 15 minutes tall, so a short event stays clickable.
-    const bottom = Math.max(minutesOf(event.end), Math.min(1440, top + 15));
-    if (top >= groupEnd) closeGroup();
-    const taken = new Set(group.filter((s) => s.bottom > top).map((s) => s.column));
+  const columns = new DayColumns();
+  for (const event of eventsOnDay(events, key, timeZone)) columns.add(clipToDay(event, key, timeZone));
+  return columns.finish();
+}
+
+const DAY_MINUTES = 1440;
+/** A short event stays clickable. */
+const SHORTEST_PIECE = 15;
+
+type DayPiece = Omit<DaySegment, 'column' | 'columns'>;
+
+/** An event's piece on day `key`, in minutes from midnight. */
+function clipToDay(event: CalendarEvent, key: DayKey, timeZone: string): DayPiece {
+  const { start, end } = daySpan(key, timeZone);
+  const continuesBefore = event.start < start;
+  const continuesAfter = event.end > end;
+  const top = event.start <= start ? 0 : minuteOfDay(event.start, timeZone);
+  const last = event.end >= end ? DAY_MINUTES : minuteOfDay(event.end, timeZone);
+  return { event, top, bottom: Math.max(last, Math.min(DAY_MINUTES, top + SHORTEST_PIECE)), continuesBefore, continuesAfter };
+}
+
+/** Puts pieces, added in start order, in columns side by side. */
+class DayColumns {
+  private readonly segments: DaySegment[] = [];
+  /** The events that overlap each other so far, and when the last of them ends. */
+  private group: DaySegment[] = [];
+  private groupEnd = -Infinity;
+
+  add(piece: DayPiece): void {
+    if (piece.top >= this.groupEnd) this.closeGroup();
+    const segment = { ...piece, column: this.freeColumnAt(piece.top), columns: 1 };
+    this.group.push(segment);
+    this.segments.push(segment);
+    this.groupEnd = Math.max(this.groupEnd, piece.bottom);
+  }
+
+  finish(): DaySegment[] {
+    this.closeGroup();
+    return this.segments;
+  }
+
+  private freeColumnAt(top: number): number {
+    const taken = new Set(this.group.filter((segment) => segment.bottom > top).map((segment) => segment.column));
     let column = 0;
     while (taken.has(column)) column++;
-    const segment: DaySegment = {
-      event, top, bottom, column, columns: 1,
-      continuesBefore: event.start < span.start, continuesAfter: event.end > span.end,
-    };
-    group.push(segment);
-    segments.push(segment);
-    groupEnd = Math.max(groupEnd, bottom);
+    return column;
   }
-  closeGroup();
-  return segments;
+
+  private closeGroup(): void {
+    const columns = Math.max(1, ...this.group.map((segment) => segment.column + 1));
+    for (const segment of this.group) segment.columns = columns;
+    this.group = [];
+  }
 }
