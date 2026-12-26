@@ -8,10 +8,13 @@
  * in the page: nothing is recorded, uploaded or saved, and no microphone is asked for.
  *
  * `webcamStep` is the pure state change behind the buttons and keys (tested in Node); `createWebcam`
- * is the DOM part `createVisualizer` mounts (styles: `.vz-cam*` in `css/player.css`).
+ * is the DOM part `createVisualizer` mounts (styles: `.vz-cam*` in `css/player.css`). Asking for the
+ * camera and letting it go: `camera-stream.ts`.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
+import { CameraStream, hasCamera } from './camera-stream.js';
 import { ICONS } from './icons.js';
+import { createToolButton, setLabel } from './tool-button.js';
 
 /** What the webcam shows: off, or on in its standard box, minimised, or full screen. */
 export interface WebcamState {
@@ -56,121 +59,111 @@ export interface Webcam {
   handleKey(key: string): boolean;
 }
 
-const canFilm = (): boolean => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
+const MESSAGE_MS = 6000;
 
 /**
  * @param target   the visualizer (`.vz`): gets `has-cam`, `is-cam-mini` and `is-cam-full`
  * @param onChange runs when the camera takes or gives back room (the stage re-fits)
  */
-export function createWebcam(target: HTMLElement, onChange: () => void): Webcam {
-  const video = h('video', { muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' });
-  video.muted = true; // the attribute alone doesn't mute a stream
-  const tool = (name: string, icon: string): HTMLButtonElement => {
-    const btn = h('button', { class: 'vz-btn vz-tool', type: 'button', 'aria-pressed': 'false', 'data-tool': name });
-    btn.innerHTML = icon;
-    return btn;
-  };
-  const camBtn = tool('camera', ICONS.camera);
-  const sizeBtn = tool('camera-size', ICONS.camSmall);
-  const fullBtn = tool('camera-full', ICONS.camFull);
+export const createWebcam = (target: HTMLElement, onChange: () => void): Webcam => new WebcamBox(target, onChange);
+
+class WebcamBox implements Webcam {
+  readonly tools: HTMLElement;
+  readonly camera: HTMLElement;
+  private readonly onButton = createToolButton({ tool: 'camera', icon: ICONS.camera });
+  private readonly sizeButton = createToolButton({ tool: 'camera-size', icon: ICONS.camSmall });
+  private readonly fullButton = createToolButton({ tool: 'camera-full', icon: ICONS.camFull });
   // Over the full-screen camera, which covers the controls: the way back to the box.
-  const exitBtn = h('button', { class: 'vz-btn vz-cam-exit', type: 'button', 'data-tool': 'camera-full-exit' });
-  exitBtn.innerHTML = ICONS.collapse;
-  const camera = h('div', { class: 'vz-cam' }, video, exitBtn);
-  const message = h('span', { class: 'vz-cam-message', role: 'status' });
-  const tools = h('div', { class: 'vz-cam-tools' }, message, camBtn, sizeBtn, fullBtn);
+  private readonly exitButton = h('button', { class: 'vz-btn vz-cam-exit', type: 'button', 'data-tool': 'camera-full-exit' });
+  private readonly message = h('span', { class: 'vz-cam-message', role: 'status' });
+  private readonly stream = new CameraStream(() => this.apply('off'));
+  private messageTimer: ReturnType<typeof setTimeout> | undefined;
+  private state = WEBCAM_OFF;
+  private isStarting = false;
 
-  let state = WEBCAM_OFF;
-  let stream: MediaStream | null = null;
-  let starting = false;
-  let messageTimer: ReturnType<typeof setTimeout> | undefined;
-
-  const label = (btn: HTMLElement, text: string): void => {
-    btn.setAttribute('aria-label', text);
-    btn.title = text;
-  };
-  function say(text: string): void {
-    clearTimeout(messageTimer);
-    message.textContent = text;
-    if (text) messageTimer = setTimeout(() => say(''), 6000);
+  constructor(private readonly target: HTMLElement, private readonly onChange: () => void) {
+    this.exitButton.innerHTML = ICONS.collapse;
+    setLabel(this.exitButton, 'Exit full-screen webcam (Z)');
+    this.camera = h('div', { class: 'vz-cam' }, this.stream.video, this.exitButton);
+    this.tools = h('div', { class: 'vz-cam-tools', hidden: !hasCamera() }, this.message, this.onButton, this.sizeButton, this.fullButton);
+    this.onButton.addEventListener('click', () => this.apply('toggle'));
+    this.sizeButton.addEventListener('click', () => this.apply('size'));
+    this.fullButton.addEventListener('click', () => this.apply('full'));
+    this.exitButton.addEventListener('click', () => {
+      this.apply('full');
+      this.fullButton.focus(); // the exit button hides: keep the focus in the visualizer so its keys still work
+    });
+    this.render();
   }
 
-  function render(): void {
-    tools.hidden = !canFilm();
-    camBtn.setAttribute('aria-pressed', String(state.on));
-    label(camBtn, state.on ? 'Turn webcam off (W)' : 'Webcam (W)');
-    sizeBtn.hidden = fullBtn.hidden = !state.on;
-    sizeBtn.innerHTML = state.mini ? ICONS.camLarge : ICONS.camSmall;
-    sizeBtn.setAttribute('aria-pressed', String(state.mini));
-    label(sizeBtn, state.mini ? 'Standard-size webcam (M)' : 'Minimise webcam (M)');
-    fullBtn.setAttribute('aria-pressed', String(state.full));
-    label(fullBtn, state.full ? 'Exit full-screen webcam (Z)' : 'Full-screen webcam (Z)');
-    label(exitBtn, 'Exit full-screen webcam (Z)');
-    target.classList.toggle('has-cam', state.on);
-    target.classList.toggle('is-cam-mini', state.on && state.mini);
-    target.classList.toggle('is-cam-full', state.on && state.full);
+  attach(controls: HTMLElement): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    new ResizeObserver(() => this.target.style.setProperty('--vz-controls-h', `${controls.offsetHeight}px`)).observe(controls);
   }
 
-  function apply(action: WebcamAction): void {
-    const next = webcamStep(state, action);
-    if (next.on && !state.on && !stream) {
-      void start(next);
+  handleKey(key: string): boolean {
+    const action = this.actionOf(key.toLowerCase());
+    if (action) this.apply(action);
+    return action !== null;
+  }
+
+  private actionOf(letter: string): WebcamAction | null {
+    if (letter === 'w' && hasCamera()) return 'toggle';
+    if (letter === 'm' && this.state.on) return 'size';
+    if (letter === 'z' && this.state.on) return 'full';
+    return null;
+  }
+
+  private apply(action: WebcamAction): void {
+    const next = webcamStep(this.state, action);
+    if (next.on && !this.state.on) {
+      void this.start(next);
       return;
     }
-    if (!next.on) stop();
-    state = next;
-    render();
-    onChange();
+    if (!next.on) this.stream.stop();
+    this.show(next);
   }
 
-  async function start(next: WebcamState): Promise<void> {
-    if (starting) return;
-    starting = true;
+  private async start(next: WebcamState): Promise<void> {
+    if (this.isStarting) return;
+    this.isStarting = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      await this.stream.start();
     } catch {
-      say('Camera not available: allow it in the address bar');
+      this.say('Camera not available: allow it in the address bar');
       return;
     } finally {
-      starting = false;
+      this.isStarting = false;
     }
-    video.srcObject = stream;
-    video.play().catch(() => undefined); // autoplay refused: the stream still shows on the next frame
-    // The camera can end on its own (unplugged, taken away in the browser's settings).
-    for (const track of stream.getVideoTracks()) track.addEventListener('ended', () => apply('off'));
-    state = next;
-    render();
-    onChange();
+    this.show(next);
   }
 
-  function stop(): void {
-    for (const track of stream?.getTracks() ?? []) track.stop();
-    stream = null;
-    video.srcObject = null;
+  private show(state: WebcamState): void {
+    this.state = state;
+    this.render();
+    this.onChange();
   }
 
-  camBtn.addEventListener('click', () => apply('toggle'));
-  sizeBtn.addEventListener('click', () => apply('size'));
-  fullBtn.addEventListener('click', () => apply('full'));
-  exitBtn.addEventListener('click', () => {
-    apply('full');
-    fullBtn.focus(); // the exit button hides: keep the focus in the visualizer so its keys still work
-  });
+  private say(text: string): void {
+    clearTimeout(this.messageTimer);
+    this.message.textContent = text;
+    this.messageTimer = setTimeout(() => { this.message.textContent = ''; }, MESSAGE_MS);
+  }
 
-  render();
-  return {
-    tools,
-    camera,
-    attach(controls) {
-      if (typeof ResizeObserver === 'undefined') return;
-      new ResizeObserver(() => target.style.setProperty('--vz-controls-h', `${controls.offsetHeight}px`)).observe(controls);
-    },
-    handleKey(key) {
-      const k = key.toLowerCase();
-      if (k === 'w' && canFilm()) apply('toggle');
-      else if ((k === 'm' || k === 'z') && state.on) apply(k === 'm' ? 'size' : 'full');
-      else return false;
-      return true;
-    },
-  };
+  private render(): void {
+    const { onButton, sizeButton, fullButton, target } = this;
+    const { on, mini, full } = this.state;
+    onButton.setAttribute('aria-pressed', String(on));
+    setLabel(onButton, on ? 'Turn webcam off (W)' : 'Webcam (W)');
+    sizeButton.hidden = !on;
+    sizeButton.innerHTML = mini ? ICONS.camLarge : ICONS.camSmall;
+    sizeButton.setAttribute('aria-pressed', String(mini));
+    setLabel(sizeButton, mini ? 'Standard-size webcam (M)' : 'Minimise webcam (M)');
+    fullButton.hidden = !on;
+    fullButton.setAttribute('aria-pressed', String(full));
+    setLabel(fullButton, full ? 'Exit full-screen webcam (Z)' : 'Full-screen webcam (Z)');
+    target.classList.toggle('has-cam', on);
+    target.classList.toggle('is-cam-mini', on && mini);
+    target.classList.toggle('is-cam-full', on && full);
+  }
 }

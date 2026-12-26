@@ -142,6 +142,23 @@ describe("playback (createPlayer)", () => {
     }
   });
 
+  test("a listener that pauses on a step stops the run there", () => {
+    player.on((event) => { if (event.type === "frame" && event.index === 1) player.pause(); });
+    player.play();
+    mock.timers.tick(5000);
+    assert.equal(player.index, 1);
+    assert.equal(player.playing, false);
+  });
+
+  test("its functions work on their own, as a button's callback", () => {
+    const { next, end, toggle } = player;
+    next();
+    assert.equal(player.index, 1);
+    end();
+    toggle();
+    assert.deepEqual([player.index, player.playing], [0, true], "playing starts over from the end");
+  });
+
   test("one frame, or none, can't be played; seeking an empty player does nothing", () => {
     player.load([{ note: "only" }]);
     player.play();

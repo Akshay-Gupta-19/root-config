@@ -33,24 +33,8 @@
       "count": 3
     }
   },
-  "packages/lab-player/src/player.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "packages/lab-player/src/points.ts": {
     "max-params": {
-      "count": 1
-    }
-  },
-  "packages/lab-player/src/prompter.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -88,11 +72,6 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/lab-player/src/webcam.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
