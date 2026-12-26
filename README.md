@@ -97,8 +97,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
-- `site-ui`'s calendar split into small files with one job each (no change in behaviour); the booking calendar and
-  `lab-player`'s visualizer are next.
+- `site-ui` 0.2.1: the calendar and the booking calendar split into small files with one job each (same exports and
+  behaviour), and one fix: switching mode quickly can no longer show the other mode's data. `lab-player`'s visualizer is next.
 - Browser tests (`npm run test:browser`, Playwright, a CI step): the calendar, the booking calendar and the visualizer on the
   built packages, written before those three long functions are split up.
 - `root-config` 0.2.0 (breaking: the base ESLint config is stricter): the clean code rules, in the base
@@ -113,7 +113,7 @@ _Last updated: 2026-12-26_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.2.0,
-  `visual-lab` 0.2.1, `lab-player` 0.9.0, `docs-check` 0.2.0, `site-ui` 0.2.0.
+  `visual-lab` 0.2.1, `lab-player` 0.9.0, `docs-check` 0.2.0, `site-ui` 0.2.1.
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar`.
 

@@ -98,7 +98,10 @@ src/calendar/view-days.ts the days a view shows, its range and title, previous a
 src/calendar/calendar.ts  the calendar view: its state and its frame
 src/calendar/time-grid.ts, month-view.ts, mini-month.ts   what it draws: day and week, month, the sidebar's small month
 src/calendar/event-button.ts, drag-span.ts                an event as a button; dragging out a span
-src/calendar/booking.ts   the booking calendar
+src/calendar/booking.ts   the booking calendar: its state and its actions
+src/calendar/booking-events.ts                            what each mode puts on the calendar (pure)
+src/calendar/booking-panels.ts, booking-dialogs.ts, availability-form.ts   its sidebar, its dialogs, the "New availability" form
+src/calendar/booking-types.ts                             a site's data and actions, as types
 src/dialog.ts             the modal dialog
 src/form/check.ts         form answers checked by field type and limits (pure)
 src/form/form.ts          the animated form: fields from definitions, the watcher
