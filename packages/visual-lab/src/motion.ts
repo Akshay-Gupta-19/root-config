@@ -60,3 +60,25 @@ export function setMotionEase(source: () => Ease): void {
 
 /** The easing in use now. */
 export const motionEase = (): Ease => pageMotion.easeSource();
+
+export interface StepMsOptions {
+  /** ms per step at 1× speed. */
+  readonly intervalMs: number;
+  /** Current playback speed multiplier (default 1). */
+  readonly speed?: number;
+  /** Motion profile (defaults to Smooth, scale 1). */
+  readonly motion?: Pick<Motion, 'scale'>;
+}
+
+const BASE_STEP_MS = 650;
+/** The most of a step's interval its transition takes. */
+const INTERVAL_SHARE = 0.8;
+
+/** Step transition length in ms at this speed and motion, capped inside its interval. */
+export function stepMs({ intervalMs, speed = 1, motion }: StepMsOptions): number {
+  const scale = motion?.scale ?? 1;
+  const safeSpeed = speed > 0 ? speed : 1;
+  const wanted = (BASE_STEP_MS * scale) / safeSpeed;
+  const longest = (intervalMs / safeSpeed) * INTERVAL_SHARE;
+  return Math.max(0, Math.round(Math.min(wanted, longest)));
+}

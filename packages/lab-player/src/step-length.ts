@@ -4,12 +4,8 @@
  * outlasts its interval, and `prefers-reduced-motion` makes every step instant. A change of motion
  * counts from the next step on, so nothing is drawn again.
  */
-import type { Motion } from '@akshayanimateddsa/visual-lab';
+import { stepMs, type Motion } from '@akshayanimateddsa/visual-lab';
 import { currentMotion, onMotionChange } from './motion-choice.js';
-
-const BASE_MS = 650;
-/** The most of a step's interval its transition takes. */
-const INTERVAL_SHARE = 0.8;
 
 export class StepLength {
   /** ms a step's transition takes, for the views. */
@@ -28,9 +24,9 @@ export class StepLength {
   }
 
   private measure(): void {
-    const wanted = (BASE_MS * currentMotion().scale) / this.speed;
-    const longest = (this.interval / this.speed) * INTERVAL_SHARE;
-    this.ms = prefersReducedMotion() ? 0 : Math.round(Math.min(wanted, longest));
+    this.ms = prefersReducedMotion()
+      ? 0
+      : stepMs({ intervalMs: this.interval, speed: this.speed, motion: currentMotion() });
     this.box.style.setProperty('--viz-dur', `${this.ms}ms`);
   }
 
