@@ -1,8 +1,8 @@
 /**
  * A small modal dialog on the native `<dialog>` element (focus trap, Esc to close, backdrop),
  * styled by css/dialog.css with the same `--ui-*` / `--cal-*` tokens. Each action button may be
- * async: while it runs the buttons are disabled, a thrown error is shown inside the dialog and it
- * stays open; returning `false` also keeps it open. The booking calendar uses it for its forms.
+ * async: while it runs the buttons are disabled and neither Esc nor a click outside closes the dialog; a
+ * thrown error is shown inside it and it stays open; returning `false` also keeps it open. The booking calendar uses it for its forms.
  */
 import { append, el } from './dom.js';
 
@@ -40,17 +40,22 @@ class Modal {
   readonly element: HTMLDialogElement;
   private readonly error = el('p', { class: 'ui-dialog-error', role: 'alert', hidden: true });
   private readonly buttons: HTMLButtonElement[];
+  /** An action is running: the viewer can't close the dialog, or its failure would be shown to no one. */
+  private isHeld = false;
 
   constructor(options: DialogOptions) {
     this.buttons = (options.actions ?? [{ label: 'Close' }]).map((action) => this.createButton(action));
     this.element = this.createElement(options);
     this.element.addEventListener('close', () => {
       this.element.remove();
+      this.release(); // closed by the site while an action runs: Esc is the page's again
       options.onClose?.();
     });
     this.element.addEventListener('click', (event) => {
-      if (event.target === this.element) this.close(); // a click on the backdrop
+      if (event.target === this.element && !this.isHeld) this.close(); // a click on the backdrop
     });
+    // Esc, or a phone's back gesture.
+    this.element.addEventListener('cancel', (event) => { if (this.isHeld) event.preventDefault(); });
     append(document.body, this.element);
     this.element.showModal();
   }
@@ -80,19 +85,36 @@ class Modal {
 
   private async run(action: DialogAction): Promise<void> {
     this.error.hidden = true;
-    for (const button of this.buttons) button.disabled = true;
+    this.hold();
     try {
       const result = await action.run?.();
       if (result !== false) this.close();
     } catch (problem) {
       this.showError(problem);
     } finally {
-      for (const button of this.buttons) button.disabled = false;
+      this.release();
     }
+  }
+
+  private hold(): void {
+    this.isHeld = true;
+    for (const button of this.buttons) button.disabled = true;
+    // Refusing `cancel` isn't enough: Chrome closes the dialog anyway after a few presses of Esc.
+    document.addEventListener('keydown', refuseEscape, true);
+  }
+
+  private release(): void {
+    this.isHeld = false;
+    for (const button of this.buttons) button.disabled = false;
+    document.removeEventListener('keydown', refuseEscape, true);
   }
 
   private showError(problem: unknown): void {
     this.error.textContent = problem instanceof Error ? problem.message : String(problem);
     this.error.hidden = false;
   }
+}
+
+function refuseEscape(event: KeyboardEvent): void {
+  if (event.key === 'Escape') event.preventDefault();
 }

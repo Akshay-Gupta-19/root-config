@@ -78,6 +78,27 @@ test('an action that fails says why in the dialog, which stays open; trying agai
   await page.waitForFunction(() => document.querySelector('[role="alert"]').textContent === 'just words');
 });
 
+test('while an action runs neither Esc nor a click outside closes it, so its failure is seen', async () => {
+  const page = await dialogPage({ actions: [{ label: 'Send' }] });
+  await button(page, 'Send').click();
+  for (let press = 0; press < 4; press++) await page.keyboard.press('Escape'); // Chrome lets a page refuse only the first few
+  await page.mouse.click(5, 5);
+  assert.equal(await isOpen(page), true);
+  await page.evaluate(() => window.go(new Error('Not sent.')));
+  await page.getByRole('alert').waitFor();
+  assert.deepEqual([await page.getByRole('alert').textContent(), await closes(page)], ['Not sent.', 0]);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.closes === 1);
+});
+
+test('the site can still close it while an action runs', async () => {
+  const page = await dialogPage({ actions: [{ label: 'Send' }] });
+  await button(page, 'Send').click();
+  await page.evaluate(() => { window.dialog.close(); window.go(); });
+  await page.waitForFunction(() => window.closes === 1);
+  assert.deepEqual([await page.locator('dialog').count(), page.errors], [0, []]);
+});
+
 test('an action that answers false keeps the dialog open and says nothing', async () => {
   const page = await dialogPage({ actions: [{ label: 'Refuse' }] });
   await button(page, 'Refuse').click();
