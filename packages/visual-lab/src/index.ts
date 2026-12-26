@@ -8,6 +8,14 @@
 
 /** An array: cells, tones, pointers, sliding windows, floating values, arc arrows. */
 export { ArrayView, type ArrayState, type ArrayOptions, type ArrayItem, type ArrayWindow } from './array-view.js';
+/** Pure headless array scene layout for non-DOM GPU renderers (e.g. Skia). */
+export {
+  layoutArray,
+  type ArrayLayoutOptions, type ArraySceneLayout, type ArraySlotLayout, type ArrayItemLayout,
+  type ArrayPointerLayout, type ArrayWindowLayout, type ArrayArrowLayout, type LayoutMetrics,
+} from './array-layout.js';
+/** Concrete Midnight palette, semantic tone colours and pointer colours for non-CSS renderers. */
+export { MIDNIGHT_PALETTE, TONE_HEX, POINTER_HEX, resolveToneColor, resolvePointerColor } from './palette.js';
 /** A graph with fixed or circular vertex positions; directed, weighted, curved and self-loop edges. */
 export { GraphView, edgeKey, type GraphState, type GraphOptions, type GraphNode } from './graph-view.js';
 /** A rooted tree (binary or n-ary), laid out automatically. */
