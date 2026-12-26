@@ -1,0 +1,20 @@
+{
+  "name": "@akshayanimateddsa/android-shell",
+  "version": "0.1.0",
+  "description": "An Android app shell for a static site bundled in the app: a full-screen WebView that serves the site from the app's assets with a real https origin, opens other links outside, gives the page real fullscreen and back navigation. Kotlin sources, built inside the app's own Gradle build; no runtime dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Akshay-Gupta-19/root-config.git",
+    "directory": "packages/android-shell"
+  },
+  "keywords": ["android", "webview", "kotlin", "offline", "static-site"],
+  "files": ["android/build.gradle.kts", "android/src/main"],
+  "scripts": {
+    "test:android": "./gradlew --no-daemon test detekt"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
