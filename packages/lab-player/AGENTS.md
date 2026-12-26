@@ -43,7 +43,9 @@ this package never draws a data structure.
   sign-in. Its class names are the DSA lab's (`lib-*`, `side-*`), so that site can switch to it
   unchanged; colours come from the page's tokens and `--lab-accent` / `--lab-accent-2` /
   `--lab-gradient`, never fixed values.
-- A key added to the visualizer is added to its "?" list in `src/visualizer.ts`; keys stop while the
+- `src/visualizer.ts` only puts the parts together and passes each step and mode on; a part (header, stage, note, pop-up,
+  side column, page form, fit, step length, keys) has a file of its own and knows nothing of the others' insides.
+- A key added to the visualizer (`src/visualizer-keys.ts`) is added to its "?" list in `src/shortcut-list.ts`; keys stop while the
   list is open, and letter keys ignore Ctrl / Alt / Cmd (Ctrl+C copies).
 
 ## Gotchas
@@ -57,6 +59,6 @@ this package never draws a data structure.
 
 ## Testing
 `npm test -w @akshayanimateddsa/lab-player`: the engine (snapshots, carry-over, seeking, playback on
-a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the teleprompter's points, the step log's recorder, the Java highlighter. The box
+a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the teleprompter's points, the step log's recorder, the "?" list, the Java highlighter. The box
 itself: `test/browser/visualizer.test.js` (root `npm run test:browser`), and before a release a site's page that uses every
 part (a showcase page and the site's browser tests of the lab).

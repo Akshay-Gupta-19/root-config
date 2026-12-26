@@ -91,20 +91,6 @@
       "count": 1
     }
   },
-  "packages/lab-player/src/visualizer.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/lab-player/src/webcam.ts": {
     "max-lines-per-function": {
       "count": 1
