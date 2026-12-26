@@ -18,7 +18,8 @@ this package never draws a data structure.
   whether you got there forwards, backwards or by jumping. A panel's state carries over until a
   step passes that key again, and is then replaced, not merged. `step()` deep-copies
   (`structuredClone`), so state holds no functions, DOM nodes or class instances.
-- `line` is 1-based in the code shown, and may be a list of lines.
+- `line` is 1-based in the code shown, and may be a list of lines. With several files (`files`), it counts in the file
+  the step names (`file`; default the first): every step names its own, and a name the run doesn't have throws.
 - Fullscreen hides the explanations: the header, legend and step note, and anything marked
   `.vz-detail` (`css/player.css`). Fullscreen (F) keeps the code column as the
   window shows it (H hides it); the recording frame (V) opens with it hidden until H shows it;

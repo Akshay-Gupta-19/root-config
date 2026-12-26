@@ -34,7 +34,7 @@ The page's own CSS needs `*, ::before, ::after { box-sizing: border-box; }` and
 | --- | --- |
 | `createTrace` | records frames: `step(note, { line, vars, tone, op, ...panelStates })` |
 | `createPlayer` | play, pause, step, seek, speed over the frames (no DOM) |
-| `createVisualizer` | the whole box; `load(frames, { title, code, legend, marks, op, ... })` swaps the run |
+| `createVisualizer` | the whole box; `load(frames, { title, code, files, legend, marks, op, ... })` swaps the run |
 | `createControls`, `createCodePanel`, `createCopyButton`, `createVarsPanel`, `createLegend`, `CalloutView` | its parts, for a site that lays out its own box or a view that draws code itself |
 | `THEMES`, `createThemePicker` | Midnight, Graphite, Deep ocean, Cyberpunk, Synthwave, Galaxy, Spotlight, Paper, Pastel |
 | `setMotionAllowed`, `setMotion`, `currentMotion`, … | Crisp / Smooth / Bouncy; off (Smooth) until the site allows the choice |
@@ -62,6 +62,8 @@ top, V and the code modes without it.
 - `createVisualizer(root, { fit: 'width' })`: fullscreen (F) keeps the stage's size and scrolls, on
   the whole width of the screen, for drawings that are read, such as code; each step scrolls to what a
   view marks with the class `vz-follow`. Default `'screen'`: the stage shrinks until the tallest step fits.
+- `files: [{ title, source, language }]` in place of `code` shows several files as tabs (`language: 'text'` for a prompt
+  or a rule file: no colours, long lines wrap). A step opens one with `file: 'Draft'`, and its `line` counts in it.
 - `setMotionAllowed(true)` shows the Motion dropdown.
 - The webcam button is in every box; `createVisualizer(root, { webcam: false })` leaves it out. The
   page must allow the camera: a `Permissions-Policy` header with `camera=()` blocks it

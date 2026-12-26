@@ -11,7 +11,7 @@
 /** Mounts the whole player (header, panels, note, code, variables, controls) in an element. */
 export {
   createVisualizer,
-  type Visualizer, type VisualizerConfig, type LoadOptions, type PanelSpec, type PanelComponent, type RenderContext, type Complexity,
+  type Visualizer, type VisualizerConfig, type LoadOptions, type PanelSpec, type PanelComponent, type RenderContext, type Complexity, type CodeOptions,
 } from './visualizer.js';
 /** Records an algorithm run as snapshot frames. */
 export { createTrace, deepClone, type Trace, type Frame, type StepOptions, type NoteTone, type StepEvent } from './trace.js';
@@ -21,8 +21,9 @@ export { inferStepEvent } from './step-event.js';
 export { createPlayer, SPEEDS, type Player, type PlayerEvent, type FrameEvent, type StateEvent, type PlayerAction } from './player.js';
 /** The playback bar: buttons, scrubber, step counter, speed, tools. */
 export { createControls } from './controls.js';
-/** The code panel: Java with the step's line(s) highlighted, copy button, text size. */
+/** The code panel: Java, or several files as tabs, with the step's line(s) highlighted, copy button, text size. */
 export { createCodePanel, type CodePanel, type CodeMarks } from './code-panel.js';
+export type { CodeFile } from './code-file.js';
 /** A button that copies code, for a view that draws its code itself (the code panel has one). */
 export { createCopyButton } from './copy-button.js';
 /** The variables panel, marking what changed since the previous frame. */
