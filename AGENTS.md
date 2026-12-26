@@ -12,9 +12,9 @@ AGENTS.md                           ← you are here: repo-wide technical rules,
 ├── packages/lab-player/AGENTS.md   @akshayanimateddsa/lab-player: the labs' step player (frames, controls, code, themes)
 ├── packages/docs-check/AGENTS.md   @akshayanimateddsa/docs-check: checks a repo's agent docs stay true to it
 ├── packages/site-ui/AGENTS.md      @akshayanimateddsa/site-ui: generic site components (calendar, booking, dialog, animated form)
-├── test/                          tests of the root package's clean code and dependency rules
+├── test/                          tests of the root package's rules, and the browser tests' harness (`browser/`)
 ├── scripts/validate.mjs            config sanity check (`npm run build`)
-├── .github/workflows/ci.yml        lint + build + test + pack check on every push to main and every PR
+├── .github/workflows/ci.yml        lint + build + test + browser tests + pack check on every push to main and every PR
 └── .github/workflows/publish.yml   publishes every package whose version npm doesn't have yet
 ```
 A new package or folder with rules gets its `AGENTS.md` + `CLAUDE.md` pair and a line in this tree
@@ -83,10 +83,13 @@ in the same change.
   reads as a spec.
 - Tests make no network calls: outside services are replaced by small hand-written fakes.
 - `npm test` also runs `docs-check` on this repo (root `package.json`): keep its docs passing.
+- A component that draws has browser tests in its package's `test/browser/`, on the built packages
+  (`npm run test:browser` after `npm run build`; CI runs them, the publish workflow doesn't).
 
 ## Commands
 - `npm install` · `npm run lint` (ESLint, then the import rules) · `npm run build` (validates configs, builds every package) ·
-  `npm test` (the root's and every package's tests, then `docs-check` on this repo) · `npm run check` (all of them plus `npm pack --dry-run` of each)
+  `npm test` (the root's and every package's tests, then `docs-check` on this repo) · `npm run test:browser` (Chromium; once on a new
+  machine `npx playwright install chromium`) · `npm run check` (all but the browser tests, plus `npm pack --dry-run` of each)
 
 ## README status rule
 Before finishing a task or pushing, rewrite the `## Status` section of `README.md` (recent changes,

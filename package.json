@@ -33,13 +33,15 @@
     "lint": "eslint . && depcruise \"packages/*/src\"",
     "build": "node scripts/validate.mjs && npm run build -w packages/visual-lab -w packages/docs-check -w packages/site-ui && npm run build -w packages/lab-player",
     "check": "npm run lint && npm run build && npm test && npm pack --dry-run && npm pack --dry-run --workspaces",
-    "test": "node --test \"test/*.test.js\" && npm test --workspaces && node packages/docs-check/dist/cli.js"
+    "test": "node --test \"test/*.test.js\" && npm test --workspaces && node packages/docs-check/dist/cli.js",
+    "test:browser": "node --test \"packages/*/test/browser/*.test.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
+    "playwright": "1.63.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2"
   },

@@ -97,6 +97,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- Browser tests (`npm run test:browser`, Playwright, a CI step): the calendar, the booking calendar and the visualizer on the
+  built packages, written before those three long functions are split up.
 - `root-config` 0.2.0 (breaking: the base ESLint config is stricter): the clean code rules, in the base
   config and alone at `./clean-code` for plain JavaScript; `./dependency-rules` for `dependency-cruiser`.
   This repo's own violations wait in `eslint-suppressions.json`.

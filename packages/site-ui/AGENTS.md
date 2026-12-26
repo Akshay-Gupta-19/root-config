@@ -56,5 +56,6 @@ in and gets callbacks out; its server keeps the rules that must be trusted.
 
 ## Testing
 `npm test -w @akshayanimateddsa/site-ui`: the date maths (India and a daylight-saving zone), slots
-and the server check, the time-grid layout, the form checks, the catalogue. The views need a browser: check a change
-in a site's page that uses them (the DSA site's `/calendar` and register browser tests) before releasing it.
+and the server check, the time-grid layout, the form checks, the catalogue. The calendar and the booking
+calendar: `test/browser/` (root `npm run test:browser`), and before a release a site's page that uses them (the DSA site's
+`/calendar` and register browser tests), which is the form's only browser check.
