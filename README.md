@@ -101,6 +101,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- Browser tests for the rest of `lab-player` (teleprompter, webcam, page frame, control bar, side panels, fullscreen
+  modes), written before its remaining long functions are split.
 - `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start; it used to count as midnight.
 - `android-shell` 0.1.0 (new): Kotlin sources for an Android app that shows a site bundled in it: a
   full-screen WebView serving the app's assets at a real https origin, links to other pages opened

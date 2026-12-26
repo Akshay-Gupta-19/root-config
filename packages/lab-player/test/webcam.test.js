@@ -1,6 +1,6 @@
 // The webcam's state change (src/webcam.ts) in Node: off on load, W turns it on and off, M and Z
-// only while it is on, and it comes back as a box. (The camera box itself needs a browser: the
-// sites' browser tests of the lab.)
+// only while it is on, and it comes back as a box. (The camera box itself needs a browser:
+// browser/webcam.test.js.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { webcamStep, WEBCAM_OFF, WEBCAM_SHORTCUTS } from '../dist/index.js';

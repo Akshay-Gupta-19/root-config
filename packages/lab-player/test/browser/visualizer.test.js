@@ -1,66 +1,15 @@
 // The visualizer (src/visualizer.ts) in a real browser: the box's parts, the code column and the
-// page's form in every mode, the "?" list, fitting the screen, the keys, loading another run. The
-// views are two tiny ones that note what they were asked to draw.
+// page's form in every mode, the "?" list, fitting the screen, the keys, loading another run.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { settle, startBrowser, texts } from '../../../../test/browser/harness.js';
+import { FRAMES, SPEED, entered, labPages, left, press, shows, tool } from './lab-page.js';
 
-const open = await startBrowser();
-const CSS = ['visual-lab/css/tokens.css', 'visual-lab/css/visual-lab.css', 'lab-player/css/player.css', 'lab-player/css/themes.css'];
-const HTML = '<form><p id="question">How many?</p><input id="n" value="3"></form><div id="root"></div>';
-const CODE = 'int a = 1;\nint b = 2;\nreturn a + b;';
-const FRAMES = [
-  { note: 'Start with **a**', line: 1, vars: { a: 1 }, tone: 'info', state: { arr: { height: 60 }, map: {} } },
-  { note: 'Now b', line: [2, 3], vars: { a: 1, b: 2 }, tone: 'success', state: { arr: { height: 200 }, map: {} }, op: 'add(b)' },
-  { note: 'Still adding', line: 3, vars: { a: 5, b: 2 }, tone: 'info', state: { arr: { height: 100, follow: true }, map: {} }, op: 'add(b)' },
-  { note: 'Done', line: null, vars: {}, tone: 'info', state: { arr: { height: 100 }, map: {} }, op: null },
-];
-
-/** A page with a visualizer. `question` and `noForm` pick what the page's form gives it. */
-async function labPage({ viewport, frames = FRAMES, question = false, noForm = false, ...config } = {}) {
-  const page = await open({ css: CSS, html: noForm ? '<div id="root"></div>' : HTML, viewport });
-  await page.evaluate(async ({ config, frames, question }) => {
-    const { createVisualizer } = await import('/packages/lab-player/dist/index.js');
-    window.drawn = [];
-    window.logs = [];
-    const view = (key) => {
-      const el = document.createElement('div');
-      return {
-        el,
-        update(state, ctx) {
-          window.drawn.push({ key, state, ...ctx });
-          el.style.height = `${state?.height ?? 20}px`;
-          el.innerHTML = state?.follow ? '<i class="vz-follow">here</i>' : '';
-        },
-      };
-    };
-    const { withLog, ...rest } = config;
-    window.viz = createVisualizer(document.getElementById('root'), {
-      title: 'Adding', subtitle: 'Two numbers', legend: [{ tone: 'current', label: 'Now' }],
-      complexity: [{ label: 'Time', value: 'O(1)' }],
-      panels: [{ key: 'arr', component: view('arr'), title: 'Array' }, { key: 'map', component: view('map'), wide: true, className: 'mine' }],
-      ...rest, frames,
-      ...(question ? { question: document.getElementById('question') } : {}),
-      ...(withLog ? { stepLog: (log) => window.logs.push(log) } : {}),
-    });
-  }, { config: { code: CODE, ...config }, frames, question });
-  return page;
-}
-
-const tool = (page, name) => page.locator(`[data-tool="${name}"]`);
-const shows = (page, selector) => page.locator(selector).isVisible();
-const press = async (page, ...keys) => {
-  await page.locator('.vz').focus();
-  for (const key of keys) await page.keyboard.press(key);
-};
-/** Waits until the box is in a mode (its class), or out of it. */
-const entered = (page, name) => page.locator(`.vz.${name}`).waitFor();
-const left = (page, name) => page.locator(`.vz:not(.${name})`).waitFor();
-const SPEED = '[aria-label="Playback speed"]';
+const open = labPages(await startBrowser());
 const step = (page) => page.locator('.vz-note-step').textContent();
 
 test('the box shows the title, chips, panels, legend, note, code and variables of the first step', async () => {
-  const page = await labPage();
+  const page = await open();
   assert.equal(await page.locator('.vz-title').textContent(), 'Adding');
   assert.equal(await page.locator('.vz-subtitle').textContent(), 'Two numbers');
   assert.deepEqual(await texts(page, '.vz-chip'), ['TimeO(1)']);
@@ -76,7 +25,7 @@ test('the box shows the title, chips, panels, legend, note, code and variables o
 });
 
 test('each step draws every panel, instantly on a load or a jump and animated one step on', async () => {
-  const page = await labPage();
+  const page = await open();
   const last = () => page.evaluate(() => window.drawn.filter((d) => d.key === 'arr').at(-1));
   assert.deepEqual(await last(), { key: 'arr', state: FRAMES[0].state.arr, duration: 0, instant: true, direction: 0, index: 0 });
   await page.evaluate(() => window.viz.player.next());
@@ -96,7 +45,7 @@ test('each step draws every panel, instantly on a load or a jump and animated on
 });
 
 test('the speed shortens the step, which never outlasts its interval; reduced motion makes it 0', async () => {
-  const page = await labPage({ interval: 800 });
+  const page = await open({ interval: 800 });
   const length = () => page.locator('.vz').evaluate((el) => el.style.getPropertyValue('--viz-dur'));
   assert.equal(await length(), '640ms');
   await page.locator(SPEED).selectOption('2');
@@ -109,7 +58,7 @@ test('the speed shortens the step, which never outlasts its interval; reduced mo
 });
 
 test('the motion setting eases the box and scales its steps', async () => {
-  const page = await labPage();
+  const page = await open();
   const box = () => page.locator('.vz').evaluate((el) => [el.dataset.motion, el.style.getPropertyValue('--ease') !== '', el.style.getPropertyValue('--viz-dur')]);
   assert.deepEqual(await box(), ['smooth', false, '650ms']);
   await page.evaluate(async () => {
@@ -123,7 +72,7 @@ test('the motion setting eases the box and scales its steps', async () => {
 });
 
 test('the operation pops up when it changes, stays while it is the same, and keeps its row all run', async () => {
-  const page = await labPage();
+  const page = await open();
   const op = page.locator('.vz-op-text');
   const state = () => op.evaluate((el) => [el.textContent, el.classList.contains('is-popping'), el.classList.contains('is-empty')]);
   assert.equal(await shows(page, '.vz-op'), true);
@@ -140,7 +89,7 @@ test('the operation pops up when it changes, stays while it is the same, and kee
 });
 
 test('load replaces the run: titles, legend, code, marks, the call and the notes', async () => {
-  const page = await labPage();
+  const page = await open();
   await page.evaluate(() => {
     const step = (note) => ({ note, line: null, vars: {}, tone: 'info', state: {} });
     window.viz.load([step(''), step('')], {
@@ -165,7 +114,7 @@ test('load replaces the run: titles, legend, code, marks, the call and the notes
 });
 
 test('the keys play the run, but not while typing, on a button, or with Ctrl', async () => {
-  const page = await labPage();
+  const page = await open();
   await press(page, 'ArrowRight', 'ArrowRight');
   assert.equal(await step(page), '3/4');
   await press(page, 'ArrowLeft');
@@ -189,7 +138,7 @@ describe('the code column', () => {
   const codeShown = (page) => shows(page, '.vz-side');
 
   test('H hides and shows it on the page', async () => {
-    const page = await labPage();
+    const page = await open();
     await press(page, 'h');
     assert.equal(await codeShown(page), false);
     await press(page, 'H');
@@ -197,7 +146,7 @@ describe('the code column', () => {
   });
 
   test('fullscreen keeps the window\'s choice; the recording frame opens without it; leaving brings the choice back', async () => {
-    const page = await labPage();
+    const page = await open();
     await press(page, 'f');
     await entered(page, 'is-fullscreen');
     assert.equal(await codeShown(page), true);
@@ -215,7 +164,7 @@ describe('the code column', () => {
   });
 
   test('code fullscreen always shows it, without the H button', async () => {
-    const page = await labPage();
+    const page = await open();
     await press(page, 'h', 'c');
     await entered(page, 'is-code-view');
     assert.equal(await codeShown(page), true);
@@ -229,7 +178,7 @@ describe('the code column', () => {
   });
 
   test('without code or variables there is none', async () => {
-    const page = await labPage({ code: '', showVars: false });
+    const page = await open({ code: '', showVars: false });
     assert.equal(await codeShown(page), false);
     assert.equal(await tool(page, 'code').isHidden(), true);
   });
@@ -239,7 +188,7 @@ describe('the page\'s form', () => {
   const home = (page) => page.evaluate(() => [document.querySelector('.vz-fs-inputs form') ? 'inside' : 'page', document.querySelector('.vz-fs-question #question') ? 'inside' : 'page']);
 
   test('I hides and shows the inputs on the page', async () => {
-    const page = await labPage();
+    const page = await open();
     await press(page, 'i');
     assert.equal(await shows(page, '#n'), false);
     await press(page, 'i');
@@ -247,7 +196,7 @@ describe('the page\'s form', () => {
   });
 
   test('fullscreen takes the inputs and the question in, and puts them back where they were', async () => {
-    const page = await labPage({ question: true });
+    const page = await open({ question: true });
     assert.equal(await tool(page, 'question').isHidden(), true);
     await press(page, 'f');
     await entered(page, 'is-fullscreen');
@@ -269,7 +218,7 @@ describe('the page\'s form', () => {
   });
 
   test('code fullscreen starts without the inputs', async () => {
-    const page = await labPage({ question: true });
+    const page = await open({ question: true });
     await press(page, 'c');
     await entered(page, 'is-code-view');
     assert.deepEqual([await shows(page, '#n'), await shows(page, '#question')], [false, false]);
@@ -278,14 +227,14 @@ describe('the page\'s form', () => {
   });
 
   test('a page without a form has no inputs button, and one before the box is taken by itself', async () => {
-    assert.equal(await tool(await labPage({ noForm: true }), 'inputs').isHidden(), true);
-    assert.equal(await tool(await labPage(), 'inputs').isVisible(), true);
-    assert.equal(await tool(await labPage({ inputs: null }), 'inputs').isHidden(), true);
+    assert.equal(await tool(await open({ noForm: true }), 'inputs').isHidden(), true);
+    assert.equal(await tool(await open(), 'inputs').isVisible(), true);
+    assert.equal(await tool(await open({ inputs: null }), 'inputs').isHidden(), true);
   });
 });
 
 test('in fullscreen the bar shows the topic and the run\'s title, one of them when they are the same', async () => {
-  const page = await labPage({ topic: 'Arrays' });
+  const page = await open({ topic: 'Arrays' });
   const bar = async () => [await page.locator('.vz-fs-topic').textContent(), await page.locator('.vz-fs-title').textContent()];
   assert.equal(await shows(page, '.vz-fs-bar'), false);
   await press(page, 'f');
@@ -295,7 +244,7 @@ test('in fullscreen the bar shows the topic and the run\'s title, one of them wh
   assert.deepEqual(await bar(), ['Arrays', 'Adding']);
   await page.evaluate(() => window.viz.load([], { title: 'Arrays' }));
   assert.deepEqual(await bar(), ['Arrays', '']);
-  assert.deepEqual(await (async (p) => [await p.locator('.vz-fs-topic').textContent(), await p.locator('.vz-fs-title').textContent()])(await labPage()), ['Adding', '']);
+  assert.deepEqual(await (async (p) => [await p.locator('.vz-fs-topic').textContent(), await p.locator('.vz-fs-title').textContent()])(await open()), ['Adding', '']);
 });
 
 describe('the "?" list', () => {
@@ -309,16 +258,16 @@ describe('the "?" list', () => {
   const ALWAYS = ['Ctrl←', 'Ctrl→', 'Esc', '?'];
 
   test('names every key that works with everything on', async () => {
-    const page = await labPage({ question: true, prompter: true });
+    const page = await open({ question: true, prompter: true });
     assert.deepEqual(await listed(page), {
       Playback: PLAYBACK, View: ['F', 'V', 'C', 'B', 'H', 'I', 'Q', ...ALWAYS], Webcam: ['W', 'M', 'Z'], Teleprompter: ['T', 'E'],
     });
   });
 
   test('leaves out what this page or mode does not have', async () => {
-    const bare = await labPage({ noForm: true, code: '', showVars: false, webcam: false });
+    const bare = await open({ noForm: true, code: '', showVars: false, webcam: false });
     assert.deepEqual(await listed(bare), { Playback: PLAYBACK, View: ['F', 'V', ...ALWAYS] });
-    const page = await labPage({ prompter: true });
+    const page = await open({ prompter: true });
     await press(page, 'b');
     await entered(page, 'is-recording');
     const inFrame = await listed(page);
@@ -329,19 +278,19 @@ describe('the "?" list', () => {
 
 test('the toolbar holds the tools that are on, in order', async () => {
   const tools = (page) => page.locator('.vz-tools > *').evaluateAll((els) => els.map((el) => el.dataset.tool ?? el.className));
-  const bare = await tools(await labPage({ webcam: false }));
-  const full = await tools(await labPage({ prompter: true, withLog: true }));
+  const bare = await tools(await open({ webcam: false }));
+  const full = await tools(await open({ prompter: true, withLog: true }));
   assert.deepEqual(bare.slice(-6), ['code', 'inputs', 'question', 'fullscreen', 'recording', 'shortcuts']);
   assert.equal(full.length, bare.length + 3);
   assert.deepEqual(full.slice(3), bare);
   const label = (page) => page.locator('.vz').getAttribute('aria-label');
-  assert.match(await label(await labPage({ prompter: true })), /W webcam, T teleprompter, question mark/);
-  assert.match(await label(await labPage()), /W webcam, question mark/);
+  assert.match(await label(await open({ prompter: true })), /W webcam, T teleprompter, question mark/);
+  assert.match(await label(await open()), /W webcam, question mark/);
 });
 
 test('the teleprompter and the step log follow the run', async () => {
   const frames = FRAMES.map((frame, i) => ({ ...frame, prompt: [`Point ${i + 1}`] }));
-  const page = await labPage({ prompter: { open: true }, withLog: true, frames });
+  const page = await open({ prompter: { open: true }, withLog: true, frames });
   const band = page.locator('.vz-frame > :nth-child(2)');
   assert.match(await band.textContent(), /Point 1/);
   await tool(page, 'step-log').click();
@@ -359,7 +308,7 @@ describe('fitting the screen', () => {
   const tall = FRAMES.map((frame, i) => ({ ...frame, state: { ...frame.state, arr: { height: [300, 900, 320, 300][i], follow: i === 2 } } }));
 
   test('fullscreen shrinks the stage until the tallest step fits, and lets go afterwards', async () => {
-    const page = await labPage({ frames: tall });
+    const page = await open({ frames: tall });
     await press(page, 'f');
     await page.waitForFunction(() => Number(document.querySelector('.vz-main').style.zoom) > 0);
     await page.waitForFunction(() => {
@@ -374,7 +323,7 @@ describe('fitting the screen', () => {
   });
 
   test('measuring leaves the step on screen as it was', async () => {
-    const page = await labPage({ frames: tall });
+    const page = await open({ frames: tall });
     await page.evaluate(() => window.viz.player.seek(2));
     await press(page, 'f');
     await page.waitForFunction(() => Number(document.querySelector('.vz-main').style.zoom) > 0);
@@ -384,7 +333,7 @@ describe('fitting the screen', () => {
 
   test('fit "width" keeps the size in fullscreen and scrolls to what a step marks', async () => {
     const high = FRAMES.map((frame, i) => ({ ...frame, state: { map: { height: 1800 }, arr: { height: 400, follow: i === 2 } } }));
-    const page = await labPage({ frames: high, fit: 'width' });
+    const page = await open({ frames: high, fit: 'width' });
     await page.evaluate(() => { document.querySelector('.vz-stage').style.display = 'flex'; document.querySelector('.vz-stage').style.flexDirection = 'column-reverse'; });
     await press(page, 'f');
     await entered(page, 'is-fullscreen');

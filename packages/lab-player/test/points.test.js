@@ -1,6 +1,6 @@
 // The teleprompter's points (src/points.ts) in Node: how typed text becomes points and steps, and
 // which step of a run saved points show on, also after the run's steps changed. (The band and its
-// text box need a browser: the sites' checks of the lab.)
+// text box need a browser: browser/prompter.test.js.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrace, ownText, placePoints, pointLines, pointSteps, writePoints, PROMPTER_SHORTCUTS } from '../dist/index.js';
