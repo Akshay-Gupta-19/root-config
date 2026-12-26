@@ -186,6 +186,16 @@ test.describe('dragging out a span', () => {
     assert.deepEqual(await created(page), [{ start: ist(19, '09:15'), end: ist(19, '10:15') }]);
   });
 
+  test('a drag that comes back to where it started picks that one step, not an hour', async () => {
+    const page = await calendarPage({ drag: true });
+    await drag(page, [9, 11], async (column) => {
+      const box = await column.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + (box.height / 24) * 9 + 2);
+      await page.mouse.up();
+    });
+    assert.deepEqual(await created(page), [{ start: ist(19, '09:00'), end: ist(19, '09:30') }]);
+  });
+
   test('a cancelled drag picks nothing and leaves nothing behind', async () => {
     const page = await calendarPage({ drag: true });
     await drag(page, [9, 10], (column) => column.dispatchEvent('pointercancel'));

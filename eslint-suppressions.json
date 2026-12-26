@@ -118,11 +118,6 @@
       "count": 1
     }
   },
-  "packages/site-ui/src/calendar/calendar.ts": {
-    "max-lines-per-function": {
-      "count": 4
-    }
-  },
   "packages/site-ui/src/calendar/layout.ts": {
     "no-nested-ternary": {
       "count": 1
