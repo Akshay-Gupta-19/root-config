@@ -2,7 +2,8 @@
  * The webcam in the visualizer, for teaching a class with the lab on screen: the viewer's camera in a
  * box over the box's bottom-right corner, in every view (window, fullscreen F, recording frame V/B,
  * where it takes the bottom half of the 9:16 frame). It is off when the page loads and starts only
- * when the viewer presses its button or W (the browser then asks for the camera). Once on, two more
+ * when the viewer presses its button or W (the browser then asks for the camera; pressing again while it
+ * asks takes that back). Once on, two more
  * buttons appear: minimise / standard size (M) and full screen / back (Z); full screen covers the
  * screen (the whole 9:16 frame in the recording frame) and has its own button back. The picture stays
  * in the page: nothing is recorded, uploaded or saved, and no microphone is asked for.
@@ -79,7 +80,8 @@ class WebcamBox implements Webcam {
   private readonly stream = new CameraStream(() => this.apply('off'));
   private messageTimer: ReturnType<typeof setTimeout> | undefined;
   private state = WEBCAM_OFF;
-  private isStarting = false;
+  /** The browser is asking the viewer for the camera; not wanted any more once they press again. */
+  private request: { isWanted: boolean } | null = null;
 
   constructor(private readonly target: HTMLElement, private readonly onChange: () => void) {
     this.exitButton.innerHTML = ICONS.collapse;
@@ -115,6 +117,10 @@ class WebcamBox implements Webcam {
   }
 
   private apply(action: WebcamAction): void {
+    if (this.request) {
+      if (action === 'toggle') this.request.isWanted = !this.request.isWanted;
+      return;
+    }
     const next = webcamStep(this.state, action);
     if (next.on && !this.state.on) {
       void this.start(next);
@@ -125,17 +131,18 @@ class WebcamBox implements Webcam {
   }
 
   private async start(next: WebcamState): Promise<void> {
-    if (this.isStarting) return;
-    this.isStarting = true;
+    const request = { isWanted: true };
+    this.request = request;
     try {
       await this.stream.start();
     } catch {
-      this.say('Camera not available: allow it in the address bar');
+      if (request.isWanted) this.say('Camera not available: allow it in the address bar');
       return;
     } finally {
-      this.isStarting = false;
+      this.request = null;
     }
-    this.show(next);
+    if (request.isWanted) this.show(next);
+    else this.stream.stop();
   }
 
   private show(state: WebcamState): void {

@@ -101,6 +101,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- `lab-player`'s teleprompter, webcam and player split into small parts, for 0.10.0; pressing W again while the
+  browser asks for the camera now takes it back.
 - Browser tests for the rest of `lab-player` (teleprompter, webcam, page frame, control bar, side panels, fullscreen
   modes), written before its remaining long functions are split.
 - `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start; it used to count as midnight.

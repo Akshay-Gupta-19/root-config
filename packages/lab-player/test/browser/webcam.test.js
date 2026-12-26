@@ -8,6 +8,14 @@ import { entered, labPages, press, shows, tool } from './lab-page.js';
 const open = labPages(await startBrowser());
 const REFUSED = 'navigator.mediaDevices.getUserMedia = async () => { throw new Error("refused"); };';
 const NO_CAMERA = 'Object.defineProperty(navigator, "mediaDevices", { value: undefined });';
+/** A camera the browser asks about until the test calls `window.allow()`. */
+const ASKING = `navigator.mediaDevices.getUserMedia = () => new Promise((resolve) => {
+  window.allow = () => {
+    window.track = document.createElement('canvas').captureStream().getTracks()[0];
+    resolve(new MediaStream([window.track]));
+    return new Promise((done) => { setTimeout(done, 0); });
+  };
+});`;
 const label = (page, name) => tool(page, name).getAttribute('aria-label');
 const tracks = (page) => page.evaluate(() => document.querySelector('.vz-cam video').srcObject?.getTracks().map((track) => track.readyState) ?? null);
 const boxWidth = (page) => page.locator('.vz-cam').evaluate((el) => el.getBoundingClientRect().width);
@@ -67,6 +75,20 @@ test('a refused camera says so for six seconds and stays off', async () => {
   await message.filter({ hasText: 'Camera not available: allow it in the address bar' }).waitFor();
   assert.equal(await page.locator('.vz.has-cam').count(), 0);
   await page.waitForFunction(() => document.querySelector('.vz-cam-message').textContent === '', undefined, { timeout: 7000 });
+});
+
+test('W pressed again while the browser asks means no: a camera allowed after that is let go at once', async () => {
+  const page = await open({ before: ASKING });
+  const allowed = async () => {
+    await page.evaluate(() => window.allow());
+    return [await page.locator('.vz.has-cam').count(), await page.evaluate(() => window.track.readyState)];
+  };
+  await press(page, 'w', 'w');
+  assert.deepEqual(await allowed(), [0, 'ended']);
+  await press(page, 'w');
+  assert.deepEqual(await allowed(), [1, 'live'], 'it can be turned on afterwards');
+  await press(page, 'w', 'w', 'w', 'w');
+  assert.deepEqual(await allowed(), [1, 'live'], 'off, then on, off and on again while it asks');
 });
 
 test('a camera taken away by the browser turns it off', async () => {
