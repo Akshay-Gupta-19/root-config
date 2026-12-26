@@ -26,6 +26,8 @@ const viz = createVisualizer(document.querySelector('#demo'), {
 });
 viz.load(t.frames);
 ```
+The page's own CSS needs `*, ::before, ::after { box-sizing: border-box; }` and
+`[hidden] { display: none !important; }`; `css/shell.css` brings both.
 
 ## What's in it
 | Part | Does |

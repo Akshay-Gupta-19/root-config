@@ -30,6 +30,7 @@ npm install @akshayanimateddsa/site-ui
 <link rel="stylesheet" href="…/site-ui/css/dialog.css">
 <div id="calendar"></div>
 ```
+The page's own CSS needs `[hidden] { display: none !important; }`: the components hide parts with `hidden`.
 
 ```js
 import { createBookingCalendar } from '@akshayanimateddsa/site-ui';

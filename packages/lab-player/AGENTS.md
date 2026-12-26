@@ -57,6 +57,6 @@ this package never draws a data structure.
 
 ## Testing
 `npm test -w @akshayanimateddsa/lab-player`: the engine (snapshots, carry-over, seeking, playback on
-a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the teleprompter's points, the step log's recorder, the Java highlighter. The
-box itself needs a browser: check a change in a site's page that uses every part (a showcase page
-and the site's browser tests of the lab) before releasing it.
+a mock clock), the catalogue, themes against the CSS, the motion setting, the webcam's states, the teleprompter's points, the step log's recorder, the Java highlighter. The box
+itself: `test/browser/visualizer.test.js` (root `npm run test:browser`), and before a release a site's page that uses every
+part (a showcase page and the site's browser tests of the lab).
