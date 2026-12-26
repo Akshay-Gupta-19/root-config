@@ -14,19 +14,21 @@ export {
   type Visualizer, type VisualizerConfig, type LoadOptions, type PanelSpec, type PanelComponent, type RenderContext, type Complexity,
 } from './visualizer.js';
 /** Records an algorithm run as snapshot frames. */
-export { createTrace, type Trace, type Frame, type StepOptions, type NoteTone } from './trace.js';
+export { createTrace, deepClone, type Trace, type Frame, type StepOptions, type NoteTone, type StepEvent } from './trace.js';
+/** Infers a semantic event cue between consecutive frames for haptics and motion. */
+export { inferStepEvent } from './step-event.js';
 /** Playback over a fixed list of frames: play, pause, step, seek, speed. */
 export { createPlayer, SPEEDS, type Player, type PlayerEvent, type FrameEvent, type StateEvent, type PlayerAction } from './player.js';
 /** The playback bar: buttons, scrubber, step counter, speed, tools. */
 export { createControls } from './controls.js';
-/** The code panel: Java with the step's lines highlighted, copy button, text size. */
+/** The code panel: Java with the step's line(s) highlighted, copy button, text size. */
 export { createCodePanel, type CodePanel, type CodeMarks } from './code-panel.js';
 /** A button that copies code, for a view that draws its code itself (the code panel has one). */
 export { createCopyButton } from './copy-button.js';
 /** The variables panel, marking what changed since the previous frame. */
 export { createVarsPanel, type VarsPanel } from './vars-panel.js';
-/** One line of Java as highlighted HTML. */
-export { highlightJava } from './java.js';
+/** One line of Java as plain tokens or highlighted HTML. */
+export { highlightJava, tokenizeJava, type JavaToken, type JavaTokenKind } from './java.js';
 /** The legend of tones under the drawing. */
 export { createLegend, type LegendItem } from './legend.js';
 /** A highlighted message block inside the stage. */

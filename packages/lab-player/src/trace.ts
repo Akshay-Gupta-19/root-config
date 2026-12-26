@@ -9,7 +9,8 @@
  * Every step stores a deep copy, so the algorithm can keep mutating its own variables. A panel's
  * state carries over from the previous step until a step passes a new one for that key; state is
  * replaced, never merged, so a highlight disappears as soon as a step stops mentioning it. State
- * must be cloneable (`structuredClone`): no functions, DOM nodes or class instances with methods.
+ * must be cloneable (`structuredClone`, with a plain-value fallback for runtimes without it such
+ * as Hermes): no functions, DOM nodes or class instances with methods.
  *
  * `op` names the operation a step belongs to, e.g. "add(5)" or "sumRange(0, 2)": the visualizer
  * pops it up above the drawing and keeps it there while the following steps carry the same `op`.
@@ -18,10 +19,16 @@
  *
  * `prompt` is the step's own points for the teleprompter, a few words each: they show until the presenter
  * writes others for that step. They don't carry over: a step without them has none.
+ *
+ * `event` is an optional semantic cue (e.g. 'compare', 'swap', 'found') for native haptics and
+ * animation emphasis; renderers can infer one when omitted (`inferStepEvent`).
  */
 
 /** The colour of a step's explanation. */
 export type NoteTone = 'info' | 'success' | 'warn' | 'error';
+
+/** Semantic event emitted by a step, used for native haptics and motion cues. */
+export type StepEvent = 'step' | 'compare' | 'swap' | 'shift' | 'insert' | 'remove' | 'found' | 'error';
 
 /** One recorded step: a complete snapshot, so showing it never depends on the step before. */
 export interface Frame {
@@ -36,6 +43,8 @@ export interface Frame {
   op?: string | null;
   /** The teleprompter's points for this step, until the presenter writes their own. */
   prompt?: string[];
+  /** Optional event cue for haptics and animation emphasis (inferred when omitted). */
+  event?: StepEvent;
   /** Each panel's state, by panel key. */
   state: Record<string, unknown>;
 }
@@ -47,6 +56,7 @@ export interface StepOptions {
   tone?: NoteTone;
   op?: string | null;
   prompt?: readonly string[];
+  event?: StepEvent;
   [panel: string]: unknown;
 }
 
@@ -61,27 +71,54 @@ export interface Trace {
   current(key: string): unknown;
 }
 
-const clone = <T>(value: T): T => (value === undefined ? value : structuredClone(value));
+function clonePlain<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((item: unknown) => clonePlain(item)) as T;
+  if (value instanceof Date) return new Date(value.getTime()) as T;
+  if (value instanceof Map) return new Map([...value.entries()].map(([k, v]) => [clonePlain(k), clonePlain(v)])) as T;
+  if (value instanceof Set) return new Set([...value.values()].map((v) => clonePlain(v))) as T;
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    out[key] = clonePlain(entry);
+  }
+  return out as T;
+}
+
+/** Deep-clones a value using `structuredClone` when available, else a plain-value clone for Hermes. */
+export function deepClone<T>(value: T): T {
+  if (value === undefined) return value;
+  return typeof globalThis.structuredClone === 'function' ? globalThis.structuredClone(value) : clonePlain(value);
+}
 
 /** Starts recording; `initialState` is each panel's state before the first step. */
 export function createTrace(initialState: Record<string, unknown> = {}): Trace {
   const frames: Frame[] = [];
-  let state = clone(initialState);
+  let state = deepClone(initialState);
   let op: string | null | undefined;
 
   return {
     frames,
-    step(note, { line = null, vars = {}, tone = 'info', op: nextOp, prompt, ...panelStates } = {}) {
-      state = { ...state, ...clone(panelStates) };
+    step(note, { line = null, vars = {}, tone = 'info', op: nextOp, prompt, event, ...panelStates } = {}) {
+      state = { ...state, ...deepClone(panelStates) };
       if (nextOp !== undefined) op = nextOp;
-      frames.push({ note, line, vars: clone(vars), tone, ...(op === undefined ? {} : { op }), ...(prompt === undefined ? {} : { prompt: [...prompt] }), state });
+      const frame: Frame = {
+        note,
+        line,
+        vars: deepClone(vars),
+        tone,
+        ...(op === undefined ? {} : { op }),
+        ...(prompt === undefined ? {} : { prompt: [...prompt] }),
+        ...(event === undefined ? {} : { event }),
+        state,
+      };
+      frames.push(frame);
       return frames.length - 1;
     },
     op(text) {
       op = text;
     },
     current(key) {
-      return clone(state[key]);
+      return deepClone(state[key]);
     },
   };
 }
