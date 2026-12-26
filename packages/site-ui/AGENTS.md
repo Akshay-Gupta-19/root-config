@@ -60,6 +60,6 @@ in and gets callbacks out; its server keeps the rules that must be trusted.
 
 ## Testing
 `npm test -w @akshayanimateddsa/site-ui`: the date maths (India and a daylight-saving zone), slots
-and the server check, the time-grid layout, the words, what each view and booking mode shows, the form checks, the catalogue. The calendar and the booking
-calendar: `test/browser/` (root `npm run test:browser`), and before a release a site's page that uses them (the DSA site's
-`/calendar` and register browser tests), which is the form's only browser check.
+and the server check, the time-grid layout, the words, what each view and booking mode shows, the form checks, the catalogue. What draws
+(the calendar, the booking calendar, the dialog, the form) has browser tests in `test/browser/` (root `npm run test:browser`);
+before a release, also a site's pages that use them (the DSA site's `/calendar`, review and influencer browser tests).

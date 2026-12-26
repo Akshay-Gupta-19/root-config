@@ -97,6 +97,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- Browser tests for every view of `visual-lab`, which had none, and for `site-ui`'s dialog and form, written before their
+  remaining long functions are split.
 - `lab-player` 0.12.0: the code panel can show several files as tabs, Java or plain text; a step opens the one it names, and
   the copy button copies the open one. A run with one listing looks as before.
 - `lab-player` 0.11.0: the rest of the package in small parts, with browser tests for all of it; nothing of it is left on
