@@ -28,15 +28,19 @@ export function extentOf(node: NodeSpec, sizes: NodeSizes): Extent {
   return { hw: width / 2, hh: height / 2 };
 }
 
-/** A node's element, before `showNode` fills it in. */
-export function createNode(node: NodeSpec, sizes: NodeSizes): SVGGElement {
+/** A node's element, for `showNode` to fill in: its body (the shape), label and caption. */
+export const createNode = (): SVGGElement => s('g', { class: 'nl-node' }, s('g'), s('text', { class: 'nl-label' }), s('text', { class: 'nl-sub' }));
+
+/** Draws the node's shape, unless that is the one drawn already. */
+function showShape(el: SVGGElement, node: NodeSpec, sizes: NodeSizes): void {
   const shape = node.shape ?? 'circle';
-  const captionY = shape === 'circle' ? (node.r ?? sizes.radius) + RING_GAP + 16 : boxOf(node, sizes).height / 2 + 16;
-  return s('g', { class: `nl-node nl-node--${shape}` },
-    shape === 'circle' ? circle(node.r ?? sizes.radius) : box(node, sizes),
-    s('text', { class: 'nl-label', x: shape === 'list' ? LIST_LABEL_X : 0 }),
-    s('text', { class: 'nl-sub', y: captionY }),
-  );
+  const radius = node.r ?? sizes.radius;
+  const body = shape === 'circle' ? circle(radius) : box(node, sizes);
+  const captionY = shape === 'circle' ? radius + RING_GAP + 16 : boxOf(node, sizes).height / 2 + 16;
+  el.classList.remove(...[...el.classList].filter((name) => name.startsWith('nl-node--')));
+  el.classList.add(`nl-node--${shape}`);
+  part(el, '.nl-sub')?.setAttribute('y', String(captionY));
+  if (!el.firstElementChild?.isEqualNode(body)) el.firstElementChild?.replaceWith(body);
 }
 
 const circle = (r: number): SVGGElement => s('g', {}, s('circle', { class: 'nl-ring', r: r + RING_GAP }), s('circle', { class: 'nl-shape', r }));
@@ -51,8 +55,9 @@ function box(node: NodeSpec, sizes: NodeSizes): SVGGElement {
   return body;
 }
 
-/** Everything about a node that a step may change, but its place. */
+/** Everything about a node but its place. */
 export function showNode(el: SVGGElement, node: NodeSpec, sizes: NodeSizes): void {
+  showShape(el, node, sizes);
   const { width } = boxOf(node, sizes);
   const label = part(el, '.nl-label') as SVGElement;
   label.textContent = String(node.label ?? node.id);

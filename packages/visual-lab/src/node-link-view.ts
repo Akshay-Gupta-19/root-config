@@ -82,7 +82,7 @@ export class NodeLinkView {
     for (const [id, node] of nodes) {
       const el = this.nodes.elementFor(id, () => {
         this.positions.set(id, { x: node.x, y: node.y });
-        return createNode(node, this.sizes);
+        return createNode();
       });
       showNode(el, node, this.sizes);
     }
