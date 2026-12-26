@@ -1,0 +1,221 @@
+{
+  "packages/docs-check/src/checks.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 3
+    },
+    "max-lines-per-function": {
+      "count": 3
+    }
+  },
+  "packages/lab-player/src/callout-view.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/code-panel.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/controls.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/motion-choice.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/lab-player/src/player.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/points.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/prompter.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/shell.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/lab-player/src/shortcuts.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/step-log.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/vars-panel.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/view-toggles.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/lab-player/src/visualizer.ts": {
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/lab-player/src/webcam.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/src/calendar/booking.ts": {
+    "max-lines-per-function": {
+      "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/src/calendar/calendar.ts": {
+    "max-lines-per-function": {
+      "count": 4
+    }
+  },
+  "packages/site-ui/src/calendar/layout.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/src/dialog.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/src/form/check.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/src/form/form.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "packages/site-ui/test/layout.test.js": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/array-view.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/call-tree-view.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/dom.ts": {
+    "max-depth": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/graph-view.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/motion.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/node-link-view.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 3
+    },
+    "max-params": {
+      "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/visual-lab/src/tree-view.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "packages/visual-lab/src/tween.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  }
+}

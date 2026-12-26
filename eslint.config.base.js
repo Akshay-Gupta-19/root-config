@@ -5,12 +5,14 @@ import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
+import cleanCode from './eslint.clean-code.js';
 
 export default defineConfig(
   { ignores: ['dist/**', 'build/**', '.astro/**', 'node_modules/**', 'coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...tseslint.configs.stylistic,
+  ...cleanCode,
   {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node },
