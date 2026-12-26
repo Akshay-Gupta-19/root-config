@@ -1,8 +1,9 @@
 /**
  * The box's keys: playing the run, H / I / Q for what can be hidden, the webcam's and the
- * teleprompter's, and Ctrl + ← → for what is cut off sideways. The fullscreen keys are view-toggles.ts's
+ * teleprompter's, and Ctrl + ← → for what is cut off sideways. The fullscreen keys are fullscreen.ts's
  * and "?" is shortcuts.ts's. **A key added here is added to the "?" list too** (shortcut-list.ts).
  */
+import { hasModifier, isTypedInField } from './key-events.js';
 import type { Player, PlayerAction } from './player.js';
 import type { Prompter } from './prompter.js';
 import { isScrollKey, scrollCropped } from './scroll-keys.js';
@@ -23,15 +24,13 @@ export interface KeyTargets {
 /** Listens on the box: keys typed in a field are left alone, and a focused button keeps its own. */
 export function listenForKeys(box: HTMLElement, targets: KeyTargets): void {
   box.addEventListener('keydown', (event) => {
-    const target = event.target as Element;
-    if (target.closest('input, select, textarea')) return;
+    if (isTypedInField(event)) return;
     if (isScrollKey(event)) {
       event.preventDefault();
       scrollCropped(box, event.key === 'ArrowLeft' ? -1 : 1);
       return;
     }
-    const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
-    if (hasModifier || target.closest('button')) return;
+    if (hasModifier(event) || (event.target as Element).closest('button')) return;
     pressKey(event, targets);
   });
 }

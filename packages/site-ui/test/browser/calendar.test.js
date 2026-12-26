@@ -3,7 +3,7 @@
 // India, while the browser itself is in UTC.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { settle, startBrowser, texts } from '../../../../test/browser/harness.js';
+import { startBrowser, texts } from '../../../../test/browser/harness.js';
 
 const open = await startBrowser();
 const NOW = '2026-06-17T04:30:00Z';
@@ -231,8 +231,10 @@ test('the time grid opens at the asked hour, and keeps the viewer\'s scroll when
   const at = () => scroll.evaluate((el) => el.scrollTop);
   await page.waitForFunction(() => document.querySelector('.cal-scroll').scrollTop > 0);
   assert.ok(Math.abs((await at()) - (await scroll.evaluate((el) => (el.scrollHeight * 6) / 24))) <= 1);
-  await scroll.evaluate((el) => { el.scrollTop = 40; });
-  await settle(page); // the scroll event
+  await scroll.evaluate((el) => new Promise((done) => {
+    el.addEventListener('scroll', done, { once: true }); // the calendar has heard it too, its listener comes first
+    el.scrollTop = 40;
+  }));
   await page.evaluate(() => window.calendar.setEvents([]));
   await page.waitForFunction(() => document.querySelector('.cal-scroll').scrollTop === 40);
   assert.equal(await page.locator('.cal-event').count(), 0);

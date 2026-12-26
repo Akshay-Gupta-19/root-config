@@ -5,7 +5,8 @@
  * code modes. The question has a button in fullscreen only (Q) and starts hidden in every mode.
  */
 import { h } from '@akshayanimateddsa/visual-lab';
-import { createInputsToggle, createQuestionToggle, isCodeMode, type FullscreenMode, type ShowHideToggle } from './view-toggles.js';
+import { isCodeMode, type FullscreenMode } from './fullscreen.js';
+import { createShowHideToggle, type ShowHideToggle } from './view-toggles.js';
 
 export interface PageFormOptions {
   inputs: HTMLElement | null;
@@ -30,12 +31,12 @@ export class PageForm {
     this.question = new Loan(options.question, 'vz-fs-question');
     this.bars = [this.question.bar, this.inputs.bar];
     this.toggles = {
-      inputs: createInputsToggle((visible) => {
+      inputs: createShowHideToggle('inputs', (visible) => {
         this.inputsShown = visible;
         this.placeInputs();
         options.onToggle();
       }),
-      question: createQuestionToggle((visible) => {
+      question: createShowHideToggle('question', (visible) => {
         this.question.bar.hidden = !this.question.isTaken() || !visible;
         options.onToggle();
       }),

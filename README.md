@@ -97,21 +97,25 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- `lab-player` 0.11.0: the rest of the package in small parts, with browser tests for all of it; nothing of it is left on
+  the list of old violations. Breaking: `writePoints` takes one object. Fix: C and B no longer show an empty screen in a
+  lab without code.
 - Removed the unpublished Kotlin WebView shell (`packages/android-shell`, `detekt.yml`, Kotlin CI) in
   `root-config` 0.4.0 in favour of a native React Native (Expo) + Skia renderer.
 - `visual-lab` 0.3.0: headless `layoutArray` scene geometry and Midnight/tone/pointer hex palette
   constants (tested against `css/tokens.css`), shared by web and native renderers.
 - `lab-player` 0.10.0: pure `tokenizeJava` (backing `highlightJava`), optional `Frame.event`,
   `inferStepEvent` for haptics/animation cues, and a Hermes-safe deep-clone fallback in `createTrace`,
-  plus the PR #44 split of teleprompter, webcam and player.
+  plus the PR #44 split of teleprompter, webcam and player; pressing W again while the browser asks for the camera
+  takes it back.
 - `site-ui` 0.2.2: "New availability" refuses an empty end time, as it does an empty start.
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.4.0,
-  `visual-lab` 0.3.0, `lab-player` 0.10.0, `docs-check` 0.2.0, `site-ui` 0.2.2 (publishing on merge).
+  `visual-lab` 0.3.0, `lab-player` 0.11.0, `docs-check` 0.2.0, `site-ui` 0.2.2.
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar` and forms.
 
 **Next steps**
 - Extract `@akshayanimateddsa/lab-native` once Vertical Slice 1 (Expo + Skia) is verified on device.
-- Shorten `eslint-suppressions.json` further across `visual-lab`, `docs-check` and `site-ui`.
+- Shorten `eslint-suppressions.json` further: `visual-lab`'s views (23), `docs-check` (8), `site-ui` (6).

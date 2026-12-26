@@ -9,76 +9,64 @@
  */
 import { h } from '@akshayanimateddsa/visual-lab';
 import { ICONS } from './icons.js';
+import { hasModifier, isTypedInField } from './key-events.js';
+import { createToolButton } from './tool-button.js';
 
 export interface ShortcutGroup {
   title: string;
   keys: { keys: string[]; label: string }[];
 }
 
-export interface ShortcutsHelp {
-  button: HTMLButtonElement;
-  dialog: HTMLDialogElement;
-  open(): void;
-  close(): void;
-}
+export class ShortcutsHelp {
+  readonly button = createToolButton({ tool: 'shortcuts', icon: ICONS.keyboard, label: 'Keyboard shortcuts (?)', className: 'vz-keys-btn' });
+  private readonly dialog: HTMLDialogElement;
+  private readonly list = h('div', { class: 'vz-keys-groups' });
+  private readonly closeButton = h('button', { class: 'vz-keys-close', type: 'button', 'aria-label': 'Close' }, '×');
 
-/** `target`: the visualizer element (`.vz`); "?" pressed in it opens the list. */
-export function createShortcutsHelp(target: HTMLElement, groups: () => ShortcutGroup[]): ShortcutsHelp {
-  const button = h('button', { class: 'vz-btn vz-tool vz-keys-btn', type: 'button', 'data-tool': 'shortcuts', 'aria-label': 'Keyboard shortcuts (?)', title: 'Keyboard shortcuts (?)' });
-  button.innerHTML = ICONS.keyboard;
-
-  const list = h('div', { class: 'vz-keys-groups' });
-  const titleId = `vz-keys-title-${Math.random().toString(36).slice(2, 8)}`;
-  const closeBtn = h('button', { class: 'vz-keys-close', type: 'button', 'aria-label': 'Close' }, '×');
-  const dialog = h(
-    'dialog',
-    { class: 'vz-keys', 'aria-labelledby': titleId },
-    h('div', { class: 'vz-keys-card' }, h('header', { class: 'vz-keys-head' }, h('h2', { class: 'vz-keys-title', id: titleId }, 'Keyboard shortcuts'), closeBtn), list),
-  );
-  target.append(dialog);
-
-  function open(): void {
-    if (dialog.open) return;
-    list.replaceChildren(
-      ...groups()
-        .filter((group) => group.keys.length)
-        .map((group) =>
-          h(
-            'section',
-            { class: 'vz-keys-group' },
-            h('h3', {}, group.title),
-            h('dl', {}, group.keys.flatMap((row) => [h('dt', {}, row.keys.map((key) => h('kbd', {}, key))), h('dd', {}, row.label)])),
-          ),
-        ),
+  /** `box`: the visualizer element (`.vz`); "?" pressed in it opens the list. */
+  constructor(box: HTMLElement, private readonly groups: () => ShortcutGroup[]) {
+    const titleId = `vz-keys-title-${Math.random().toString(36).slice(2, 8)}`;
+    const title = h('h2', { class: 'vz-keys-title', id: titleId }, 'Keyboard shortcuts');
+    this.dialog = h('dialog', { class: 'vz-keys', 'aria-labelledby': titleId },
+      h('div', { class: 'vz-keys-card' }, h('header', { class: 'vz-keys-head' }, title, this.closeButton), this.list),
     );
-    dialog.showModal();
-    closeBtn.focus();
-  }
-  const close = (): void => {
-    if (dialog.open) dialog.close();
-  };
-
-  button.addEventListener('click', open);
-  closeBtn.addEventListener('click', close);
-  // A click on the backdrop lands on the <dialog> itself (the card fills the rest).
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
-  });
-  // Keys pressed while it's open stay here: no stepping or fullscreen behind the list. Esc still
-  // closes it (the dialog's own cancel), and stays from leaving the overlay fullscreen.
-  dialog.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-    if (event.key === '?') {
+    box.append(this.dialog);
+    this.button.addEventListener('click', () => this.open());
+    box.addEventListener('keydown', (event) => {
+      if (event.key !== '?' || hasModifier(event) || isTypedInField(event)) return;
       event.preventDefault();
-      close();
-    }
-  });
-  target.addEventListener('keydown', (event) => {
-    if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey) return;
-    if ((event.target as Element).closest('input, select, textarea')) return;
-    event.preventDefault();
-    open();
-  });
+      this.open();
+    });
+    this.listenForClosing();
+  }
 
-  return { button, dialog, open, close };
+  private open(): void {
+    if (this.dialog.open) return;
+    this.list.replaceChildren(...this.groups().filter((group) => group.keys.length).map(groupSection));
+    this.dialog.showModal();
+    this.closeButton.focus();
+  }
+
+  private listenForClosing(): void {
+    const { dialog } = this;
+    this.closeButton.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the <dialog> itself (the card fills the rest).
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    // Keys pressed while it's open stay here: no stepping or fullscreen behind the list. Esc still
+    // closes it (the dialog's own cancel), and stays from leaving the overlay fullscreen.
+    dialog.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key !== '?') return;
+      event.preventDefault();
+      dialog.close();
+    });
+  }
 }
+
+const groupSection = ({ title, keys }: ShortcutGroup): HTMLElement =>
+  h('section', { class: 'vz-keys-group' },
+    h('h3', {}, title),
+    h('dl', {}, keys.flatMap((row) => [h('dt', {}, row.keys.map((key) => h('kbd', {}, key))), h('dd', {}, row.label)])),
+  );

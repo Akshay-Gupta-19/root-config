@@ -26,7 +26,7 @@
     "pointLines": "The points in a text: one per line, without a leading dash or bullet.",
     "pointSteps": "A talk's steps from one text: a blank line starts the next step's points.",
     "placePoints": "Which step of a run each saved point shows on: its step's note, else its old number, marked moved.",
-    "writePoints": "The saved points with one step's text replaced, or removed when empty.",
+    "writePoints": "The saved points with one step's text (its run, notes, step and text as one object) replaced, or removed when empty.",
     "ownText": "What to save for a step that brings points of its own: the text typed, or nothing when it is those points again.",
     "createStepLog": "Records which step was on screen when, from start to stop, with no DOM; createVisualizer's stepLog option adds its button and hands over the finished log.",
     "CalloutView": "A view: a highlighted message block in the stage (title, text, tone) that flashes when it changes; optional placeholder."

@@ -28,18 +28,24 @@ export class CalloutView {
     this.el = h('div', { class: 'co' }, this.titleEl, this.textEl);
   }
 
-  update(state: CalloutState | null | undefined = {}): void {
-    const text = state?.text ?? '';
-    const empty = !text;
-    this.el.hidden = empty && !this.placeholder;
-    this.el.classList.toggle('is-placeholder', empty);
-    this.titleEl.textContent = state?.title ?? '';
-    this.titleEl.hidden = !state?.title;
-    const html = richText(empty ? this.placeholder : text);
-    if (this.textEl.innerHTML !== html) {
-      this.textEl.innerHTML = html;
-      if (text) replayClass(this.el, 'is-flash');
-    }
+  update(state: CalloutState | null | undefined): void {
+    this.showTitle(state?.title ?? '');
+    this.showText(state?.text ?? '');
     setTone(this.el, state?.tone ?? 'discovered');
+  }
+
+  private showTitle(title: string): void {
+    this.titleEl.textContent = title;
+    this.titleEl.hidden = !title;
+  }
+
+  /** The message, or the placeholder without one; a new message flashes. */
+  private showText(text: string): void {
+    this.el.hidden = !text && !this.placeholder;
+    this.el.classList.toggle('is-placeholder', !text);
+    const html = richText(text || this.placeholder);
+    if (this.textEl.innerHTML === html) return;
+    this.textEl.innerHTML = html;
+    if (text) replayClass(this.el, 'is-flash');
   }
 }

@@ -6,9 +6,10 @@
  */
 import { h } from '@akshayanimateddsa/visual-lab';
 import { createCodePanel, type CodePanel } from './code-panel.js';
+import { isCodeMode, type FullscreenMode } from './fullscreen.js';
 import type { Frame } from './trace.js';
 import { createVarsPanel } from './vars-panel.js';
-import { createCodeToggle, isCodeMode, type FullscreenMode, type ShowHideToggle } from './view-toggles.js';
+import { createShowHideToggle, type ShowHideToggle } from './view-toggles.js';
 
 export interface SideColumnOptions {
   codeTitle: string;
@@ -32,7 +33,7 @@ export class SideColumn {
   constructor(private readonly options: SideColumnOptions) {
     this.codePanel = createCodePanel({ title: options.codeTitle });
     this.el = h('aside', { class: 'vz-side' }, this.codePanel.el, options.showVars ? this.varsPanel.el : null);
-    this.toggle = createCodeToggle((visible) => {
+    this.toggle = createShowHideToggle('code', (visible) => {
       this.visible = visible;
       this.refresh();
       options.onToggle();
@@ -67,7 +68,8 @@ export class SideColumn {
   /** What a mode starts with; the code modes leave the viewer's choice alone. */
   private startMode(): void {
     if (isCodeMode(this.mode)) return;
-    this.toggle.setVisible(this.mode === 'frame' ? false : this.visibleInWindow);
+    const visible = this.mode !== 'frame' && this.visibleInWindow;
+    if (visible !== this.visible) this.toggle.setVisible(visible);
   }
 
   private refresh(): void {

@@ -2,7 +2,7 @@
 // from one mode to another, leaving, and the overlay where the browser has no fullscreen.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startBrowser } from '../../../../test/browser/harness.js';
+import { settle, startBrowser } from '../../../../test/browser/harness.js';
 import { entered, labPages, left, press, tool } from './lab-page.js';
 
 const open = labPages(await startBrowser());
@@ -52,6 +52,21 @@ test('from one mode to another it stays fullscreen, with one button pressed', as
   const pressed = [];
   for (const { button } of MODES) if ((await state(page, button))[2] === 'true') pressed.push(button);
   assert.deepEqual(pressed, ['code-recording']);
+});
+
+test('C and B do nothing in a lab with no code and no variables, where they would show an empty screen', async () => {
+  const page = await open({ code: '', showVars: false });
+  await press(page, 'c', 'b');
+  await settle(page);
+  assert.deepEqual([await classes(page), await page.locator('.vz-stage').isVisible()], [[], true]);
+  await press(page, 'f');
+  await entered(page, 'is-fullscreen');
+  await press(page, 'c');
+  await settle(page);
+  assert.deepEqual([await classes(page), await page.locator('.vz-stage').isVisible()], [['is-fullscreen'], true], 'nor from another mode');
+  await page.evaluate(() => window.viz.load(window.viz.player.frames, { code: 'now();' }));
+  await press(page, 'c');
+  await entered(page, 'is-code-view');
 });
 
 test('leaving the browser\'s fullscreen leaves the mode', async () => {

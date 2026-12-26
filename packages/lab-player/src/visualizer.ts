@@ -16,6 +16,7 @@ import { h } from '@akshayanimateddsa/visual-lab';
 import { BoxHeader } from './box-header.js';
 import { createControls } from './controls.js';
 import { StageFit, drawInstantly } from './fit-stage.js';
+import { FullscreenModes, type FullscreenMode } from './fullscreen.js';
 import { createLegend, type LegendItem } from './legend.js';
 import { createMotionPicker } from './motion-picker.js';
 import { OpPopup } from './op-popup.js';
@@ -24,15 +25,15 @@ import { createPlayer, type FrameEvent, type Player } from './player.js';
 import { createPrompter, type Prompter } from './prompter.js';
 import { isMac } from './scroll-keys.js';
 import { listShortcuts } from './shortcut-list.js';
-import { createShortcutsHelp } from './shortcuts.js';
+import { ShortcutsHelp } from './shortcuts.js';
 import { SideColumn } from './side-column.js';
 import { createStage, type Stage } from './stage.js';
 import { StepLength } from './step-length.js';
-import { createStepLog, createStepLogButton, type StepLogRecorder } from './step-log.js';
+import { StepLogButton } from './step-log-button.js';
+import { createStepLog, type StepLogRecorder } from './step-log.js';
 import { createStepNote } from './step-note.js';
 import { createThemePicker } from './themes.js';
 import type { Frame } from './trace.js';
-import { createFullscreenToggles, type FullscreenMode } from './view-toggles.js';
 import { readConfig, type LoadOptions, type RenderContext, type Visualizer, type VisualizerConfig, type VisualizerSettings } from './visualizer-config.js';
 import { listenForKeys } from './visualizer-keys.js';
 import { createWebcam, type Webcam } from './webcam.js';
@@ -95,13 +96,13 @@ class LabBox {
   }
 
   private createControlBar(): HTMLElement {
-    const [wide, recording, code, codeRecording] = createFullscreenToggles(this.el, (mode) => this.enterMode(mode));
-    this.side.codePanel.addTool(code);
-    this.side.codePanel.addTool(codeRecording);
-    const shortcuts = createShortcutsHelp(this.el, () => this.shortcuts());
+    const { buttons } = new FullscreenModes(this.el, { onChange: (mode) => this.enterMode(mode), hasCode: () => this.side.hasContent() });
+    this.side.codePanel.addTool(buttons.code);
+    this.side.codePanel.addTool(buttons['code-frame']);
+    const shortcuts = new ShortcutsHelp(this.el, () => this.shortcuts());
     const { inputs, question } = this.form.toggles;
     return createControls(this.player as Player<unknown>, [
-      ...this.presenter.buttons, createThemePicker(this.el), createMotionPicker(), this.side.toggle, inputs, question, wide, recording, shortcuts.button,
+      ...this.presenter.buttons, createThemePicker(this.el), createMotionPicker(), this.side.toggle, inputs, question, buttons.wide, buttons.frame, shortcuts.button,
     ]);
   }
 
@@ -205,7 +206,7 @@ function createPresenterTools(box: HTMLElement, { settings, onResize, onEdit }: 
   const webcam = settings.webcam ? createWebcam(box, onResize) : null;
   const prompter = settings.prompter ? createPrompter(box, { onResize, onEdit, ...settings.prompter }) : null;
   const recorder = settings.stepLog ? createStepLog() : null;
-  const logButton = recorder && settings.stepLog ? createStepLogButton(recorder, settings.stepLog) : null;
+  const logButton = recorder && settings.stepLog ? new StepLogButton(recorder, settings.stepLog) : null;
   return {
     webcam,
     prompter,
