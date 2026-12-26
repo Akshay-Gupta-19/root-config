@@ -32,8 +32,8 @@ export {
   normalizePointers, pointerColor, pointerOffset, pointersHeight, POINTER_HEAD, POINTER_ROW, POINTER_EDGE,
   type Pointer, type PointerSpec, type PointersState,
 } from './pointers.js';
-/** Motion curves (Crisp, Smooth, Bouncy) and where tweens read their easing from. */
-export { MOTIONS, spring, cssLinear, easeOutQuart, easeOutQuint, setMotionEase, motionEase, type Motion, type Ease } from './motion.js';
+/** Motion curves (Crisp, Smooth, Bouncy), step timing (`stepMs`), and where tweens read their easing from. */
+export { MOTIONS, spring, cssLinear, easeOutQuart, easeOutQuint, setMotionEase, motionEase, stepMs, type Motion, type Ease, type StepMsOptions } from './motion.js';
 /** A numeric tween for SVG geometry, eased with the motion in use. */
 export { tween, lerp } from './tween.js';
 /** DOM helpers for views: element builders, tones, keyed reconciliation, resize observing. */

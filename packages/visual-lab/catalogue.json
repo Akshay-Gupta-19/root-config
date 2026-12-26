@@ -30,6 +30,7 @@
     "easeOutQuint": "Ease-out quintic (Smooth, the default).",
     "setMotionEase": "Sets where tweens read their easing from (a site's motion setting).",
     "motionEase": "The easing tweens use now.",
+    "stepMs": "Step transition length (ms) for a speed and motion, capped at 80% of the step interval.",
     "tween": "A numeric tween for SVG geometry, eased with the motion in use; returns cancel.",
     "lerp": "Linear interpolation.",
     "h": "Creates an HTML element with attributes and children.",

@@ -97,6 +97,8 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- `visual-lab` 0.3.2 / `lab-player` 0.12.1: pure `stepMs()` timing helper extracted from `StepLength`
+  into `visual-lab` (`motion.ts`) so web and native renderers share the exact step duration maths.
 - `visual-lab` 0.3.1: the views in small parts, with browser tests for all of them; `ArrayView` and `layoutArray` share one
   geometry. Two fixes: a node whose shape or size changes is drawn with the new one, and an edge to a node that has gone is
   left out. `eslint-suppressions.json` is empty and gone.
