@@ -279,6 +279,31 @@ test('the admin previews the student view, which loads that mode\'s data', async
   assert.equal(await page.getByRole('button', { name: 'Student view' }).getAttribute('aria-pressed'), 'true');
 });
 
+test('only the newest load counts: a late answer or failure of an older one, in the mode just left, is dropped', async () => {
+  /** Loads the admin's data, then the student's twice; answers them in `order` and tells what is shown. */
+  async function shownAfter(order) {
+    const page = await open({ now: NOW });
+    return page.evaluate(async (order) => {
+      const { createBookingCalendar } = await import('/packages/site-ui/dist/index.js');
+      const loads = [];
+      const booking = createBookingCalendar(document.getElementById('host'), {
+        timeZone: 'Asia/Kolkata', mode: 'admin', load: () => new Promise((resolve, reject) => { loads.push({ resolve, reject }); }),
+      });
+      booking.setMode('student');
+      void booking.reload();
+      for (const { load, fails } of order) {
+        if (fails) loads[load].reject(new Error('Too late.'));
+        else loads[load].resolve({ kinds: [{ id: 'k', name: `load ${load}`, minutes: 30 }], availability: [], requests: [] });
+        await new Promise((done) => { setTimeout(done, 0); });
+      }
+      return [document.querySelector('.bk-kind span')?.textContent, document.querySelector('.ui-status').textContent];
+    }, order);
+  }
+  assert.deepEqual(await shownAfter([{ load: 0 }, { load: 1 }, { load: 2 }]), ['load 2', '']);
+  assert.deepEqual(await shownAfter([{ load: 2 }, { load: 1 }, { load: 0 }]), ['load 2', '']);
+  assert.deepEqual(await shownAfter([{ load: 2 }, { load: 0, fails: true }]), ['load 2', '']);
+});
+
 test('a failed load says why, and a later one that works clears it', async () => {
   const page = await bookingPage({ loadFails: true });
   await page.locator('.ui-status', { hasText: 'The server is away.' }).waitFor();

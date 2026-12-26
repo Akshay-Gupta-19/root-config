@@ -110,14 +110,6 @@
       "count": 1
     }
   },
-  "packages/site-ui/src/calendar/booking.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "packages/site-ui/src/calendar/layout.ts": {
     "no-nested-ternary": {
       "count": 1
