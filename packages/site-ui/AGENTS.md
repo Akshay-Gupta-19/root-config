@@ -10,7 +10,8 @@ and how to use it: [`README.md`](README.md).
 The broad package for generic **site** components (the broad-package rule in the root `AGENTS.md`): anything a website of the
 workspace shows that isn't a lab view (`visual-lab`) or part of the lab player (`lab-player`). A new
 generic site component goes here as a folder or file, not into a new package. Today: the calendar
-(`src/calendar/`: the view, the booking calendar, and the pure date, slot and layout maths), the
+(`src/calendar/`: the view and its parts, the booking calendar, and the pure date, format, view, slot and layout
+maths), the
 modal dialog (`src/dialog.ts`) and the animated form (`src/form/`: the pure answer checks in
 `check.ts`, the fields and the watcher in `form.ts`).
 
@@ -22,10 +23,12 @@ in and gets callbacks out; its server keeps the rules that must be trusted.
 - Generic only: no site's routes, brand, copy about a product, prices or sign-in. Words a person
   reads in the components are plain and generic ("Available", "Request", "Session lengths").
 - Nothing touches the DOM at import time (`test/catalogue.test.js` imports the package in Node).
-  The pure modules (`calendar/dates.ts`, `slots.ts`, `layout.ts`, `form/check.ts`) never touch the
+  The pure modules (`calendar/dates.ts`, `slots.ts`, `layout.ts`, `formats.ts`, `view-days.ts`, `form/check.ts`) never touch the
   DOM at all: a site's server imports `slots.ts` (`@akshayanimateddsa/site-ui/slots`) to check a
   booking, and `form/check.ts` (`@akshayanimateddsa/site-ui/form-check`) to check a form's answers,
   with the same rule the page shows.
+- `createCalendar` holds the state and draws again after every change; the parts (`time-grid.ts`, `month-view.ts`,
+  `mini-month.ts`) draw only what they are given and report back through callbacks.
 - Text from data goes in as text nodes (`dom.ts`), never as HTML.
 - Days are `'YYYY-MM-DD'` strings and instants epoch milliseconds; every wall-clock reading takes
   the time zone as an argument (`Intl`), never the machine's zone.
@@ -56,6 +59,6 @@ in and gets callbacks out; its server keeps the rules that must be trusted.
 
 ## Testing
 `npm test -w @akshayanimateddsa/site-ui`: the date maths (India and a daylight-saving zone), slots
-and the server check, the time-grid layout, the form checks, the catalogue. The calendar and the booking
+and the server check, the time-grid layout, the words, what each view shows, the form checks, the catalogue. The calendar and the booking
 calendar: `test/browser/` (root `npm run test:browser`), and before a release a site's page that uses them (the DSA site's
 `/calendar` and register browser tests), which is the form's only browser check.

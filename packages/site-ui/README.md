@@ -93,7 +93,11 @@ src/index.ts              exports (one line each in catalogue.json)
 src/calendar/dates.ts     days, weeks, month grids, wall-clock times in a time zone (pure)
 src/calendar/slots.ts     availability → occurrences → open slots; the server check (pure)
 src/calendar/layout.ts    events of a day, time-grid spans and overlap columns (pure)
-src/calendar/calendar.ts  the calendar view
+src/calendar/formats.ts   the words: day names, titles, times, for a locale and a time zone (pure)
+src/calendar/view-days.ts the days a view shows, its range and title, previous and next (pure)
+src/calendar/calendar.ts  the calendar view: its state and its frame
+src/calendar/time-grid.ts, month-view.ts, mini-month.ts   what it draws: day and week, month, the sidebar's small month
+src/calendar/event-button.ts, drag-span.ts                an event as a button; dragging out a span
 src/calendar/booking.ts   the booking calendar
 src/dialog.ts             the modal dialog
 src/form/check.ts         form answers checked by field type and limits (pure)
