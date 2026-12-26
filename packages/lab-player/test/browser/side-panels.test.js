@@ -93,6 +93,18 @@ describe('several files in the code panel', () => {
     assert.deepEqual([await page.locator('.vz-counter').textContent(), await tabs(page)], ['Step 2 / 3', [['Prompt', 'false'], ['Draft', 'true']]]);
   });
 
+  test('where not all tabs fit, the open one is brought into view', async () => {
+    const files = Array.from({ length: 12 }, (_, i) => ({ title: `Draft number ${i + 1}`, source: `step${i + 1}();` }));
+    const page = await openFiles({ files, frames: [step(1), step(1, 'Draft number 12')] });
+    await next(page);
+    await page.waitForFunction(() => {
+      const row = document.querySelector('.vz-code-tabs').getBoundingClientRect();
+      const tab = document.querySelector('.vz-code-tab[aria-pressed="true"]').getBoundingClientRect();
+      return tab.left >= row.left - 1 && tab.right <= row.right + 1;
+    });
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+  });
+
   test('a text file has no colours and is shown as written; a Java file has them', async () => {
     const page = await openFiles();
     assert.deepEqual([await page.locator('.vz-code li').evaluateAll((els) => els.map((el) => el.textContent)), await page.locator('.vz-code li span').count()], [['Add 5% off for 10 or more.', '  return <long> only'], 0]);

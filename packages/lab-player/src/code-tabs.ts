@@ -17,8 +17,11 @@ export class CodeTabs {
     this.el.hidden = files.length < 2;
   }
 
+  /** Marks a file's tab as the open one, and brings it into view where not all tabs fit. */
   press(title: string): void {
     for (const button of this.buttons) button.setAttribute('aria-pressed', String(button.textContent === title));
+    const open = this.buttons.find((button) => button.textContent === title);
+    if (open) this.el.scrollTo({ left: open.offsetLeft - (this.el.clientWidth - open.offsetWidth) / 2, behavior: 'smooth' });
   }
 
   private createTab(title: string): HTMLButtonElement {

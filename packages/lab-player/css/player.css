@@ -264,7 +264,7 @@
 .vz-code-tools { display: inline-flex; align-items: center; gap: 6px; }
 
 /* A tab per file, when a run brings several; the open one joins the lines below it. */
-.vz-code-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.vz-code-tabs { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .vz-code-tab {
   flex: none;
   padding: 6px 12px;
