@@ -12,6 +12,7 @@ AGENTS.md                           ← you are here: repo-wide technical rules,
 ├── packages/lab-player/AGENTS.md   @akshayanimateddsa/lab-player: the labs' step player (frames, controls, code, themes)
 ├── packages/docs-check/AGENTS.md   @akshayanimateddsa/docs-check: checks a repo's agent docs stay true to it
 ├── packages/site-ui/AGENTS.md      @akshayanimateddsa/site-ui: generic site components (calendar, booking, dialog, animated form)
+├── packages/android-shell/AGENTS.md @akshayanimateddsa/android-shell: an Android app showing a site bundled in it (Kotlin)
 ├── test/                          tests of the root package's rules, and the browser tests' harness (`browser/`)
 ├── scripts/validate.mjs            config sanity check (`npm run build`)
 ├── .github/workflows/ci.yml        lint + build + test + browser tests + pack check on every push to main and every PR
@@ -24,20 +25,22 @@ in the same change.
 - **Type:** Public collection of shared npm packages (open source, MIT), published under the
   `@akshayanimateddsa` scope. Not deployed and not an application.
 - **Packages** (npm workspaces): `@akshayanimateddsa/root-config` at the repo root (generic TypeScript,
-  ESLint, dependency-cruiser, Prettier and EditorConfig settings) and `packages/*`: today `@akshayanimateddsa/visual-lab`
+  ESLint, dependency-cruiser, detekt for Kotlin, Prettier and EditorConfig settings) and `packages/*`: today `@akshayanimateddsa/visual-lab`
   (the websites' visual-lab views: array, graph, tree, recursion tree),
   `@akshayanimateddsa/lab-player` (the labs' step player: frames, controls, code and variables
   panels, shortcuts, fullscreen modes, nine themes, motion; built on visual-lab),
   `@akshayanimateddsa/docs-check` (a command that checks a repo's agent docs: rule-file pairs, rule
   tree, paths, ADRs, roadmap lists, README status) and `@akshayanimateddsa/site-ui` (generic site
   components: an Outlook-style calendar, the booking calendar, a dialog, an animated form, and the
-  pure date, slot and answer-check maths behind them). Only generic pieces live here:
+  pure date, slot and answer-check maths behind them), and `@akshayanimateddsa/android-shell` (Kotlin
+  sources an Android app builds into itself: a WebView showing a site bundled in the app). Only generic pieces live here:
   a demo's steps, explanations and page stay in the website that sells or shows it. Reels and other media never depend on
   website packages; the only code both sides may share is pure, headless helpers (no DOM, markup or
   framework).
 - **Few, broad packages.** New shared code joins the package that fits its kind: the root (tooling
   settings only), `visual-lab` (lab views), `lab-player` (lab player and page frame), `docs-check`
-  (doc checks), `site-ui` (every other generic site component, as a folder inside it). A new
+  (doc checks), `site-ui` (every other generic site component, as a folder inside it), `android-shell`
+  (every generic Android piece). A new
   package only when none fits, with the owner's approval; its PR says which kinds it will hold.
 
 ## Releasing
@@ -89,7 +92,8 @@ in the same change.
 ## Commands
 - `npm install` · `npm run lint` (ESLint, then the import rules) · `npm run build` (validates configs, builds every package) ·
   `npm test` (the root's and every package's tests, then `docs-check` on this repo) · `npm run test:browser` (Chromium; once on a new
-  machine `npx playwright install chromium`) · `npm run check` (all but the browser tests, plus `npm pack --dry-run` of each)
+  machine `npx playwright install chromium`) · `npm run test:android` (Kotlin tests and detekt; JDK 17+ and the Android SDK) ·
+  `npm run check` (all but the browser and Android tests, plus `npm pack --dry-run` of each)
 
 ## README status rule
 Before finishing a task or pushing, rewrite the `## Status` section of `README.md` (recent changes,
