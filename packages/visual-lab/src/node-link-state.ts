@@ -10,6 +10,7 @@
  *            subIcon  "coin": a small coin left of `sub`
  *            ring     true: a second ring around a circle (a trie node where a word ends)
  *   edges    [{ id?, from, to, directed, weight, label, labelAt, tone, dashed, bend, loop, angle }]
+ *            an edge to or from a node that isn't in `nodes` is left out
  *            labelAt  where along the edge its label sits, 0 (from) to 1 (to); default 0.5
  *            an edge from a node to itself is drawn only with `loop: true` (at `angle` degrees,
  *            default -90 = above); otherwise it is left out

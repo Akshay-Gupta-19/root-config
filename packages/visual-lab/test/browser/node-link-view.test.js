@@ -123,6 +123,22 @@ test('two edges running opposite ways bend apart; a self-loop is drawn only when
   ]);
 });
 
+test('an edge to a node that isn\'t there is left out, also when that node was there a step ago', async () => {
+  const page = await open();
+  const edges = await page.evaluate(async ({ viewBox, nodes }) => {
+    const view = await mount('NodeLinkView');
+    const step = (shown) => ({ viewBox, nodes: shown, edges: [{ from: 'a', to: 'b', label: 'x' }, { from: 'b', to: 'a', directed: true }] });
+    const count = () => view.el.querySelectorAll('.nl-edge').length;
+    const counts = [];
+    for (const shown of [nodes.slice(0, 1), nodes, nodes.slice(1)]) {
+      await drawn(view, step(shown));
+      counts.push(count());
+    }
+    return counts;
+  }, { viewBox: BOX, nodes: PAIR });
+  assert.deepEqual(edges, [0, 2, 0]);
+});
+
 test('pointers stack over or under their node; one at a node that isn\'t there is left out', async () => {
   const pointers = await draw({ nodes: PAIR, pointers: [{ name: 'curr', at: 'a' }, { name: 'prev', at: 'a', label: 'p' }, { name: 'low', at: 'b', side: 'bottom', tone: 'done' }, { name: 'x', at: 'zz' }] },
     (el) => [...el.querySelectorAll('.nl-pointer')].map((g) => [g.textContent, ...attrs(g.querySelector('text'), 'x', 'y'), g.querySelector('path').getAttribute('d'), g.style.getPropertyValue('--ptr')]));

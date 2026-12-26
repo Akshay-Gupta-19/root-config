@@ -97,10 +97,11 @@ License: MIT
 _Last updated: 2026-12-26_
 
 **Recent changes**
+- `visual-lab` 0.3.1: the views in small parts, with browser tests for all of them; `ArrayView` and `layoutArray` share one
+  geometry. Two fixes: a node whose shape or size changes is drawn with the new one, and an edge to a node that has gone is
+  left out. `eslint-suppressions.json` is empty and gone.
 - `site-ui` 0.2.3: while a dialog's action runs, neither Esc nor a click outside closes it, so a request that fails is seen.
   Its dialog, form and day layout, and `docs-check` 0.2.1's checks, are split into small parts; nothing else changes.
-- Browser tests for every view of `visual-lab`, which had none, and for `site-ui`'s dialog and form, written before their
-  remaining long functions are split.
 - `lab-player` 0.12.0: the code panel can show several files as tabs, Java or plain text; a step opens the one it names, and
   the copy button copies the open one. A run with one listing looks as before.
 - `lab-player` 0.11.0: the rest of the package in small parts, with browser tests for all of it; nothing of it is left on
@@ -118,10 +119,9 @@ _Last updated: 2026-12-26_
 
 **Current state**
 - On npm, released through trusted publishing (no token stored): `root-config` 0.4.0,
-  `visual-lab` 0.3.0, `lab-player` 0.12.0, `docs-check` 0.2.1, `site-ui` 0.2.3.
+  `visual-lab` 0.3.1, `lab-player` 0.12.0, `docs-check` 0.2.1, `site-ui` 0.2.3.
 - The TypeScript repositories extend the root tooling config; both websites use the player, and the DSA
   site vendors `site-ui` for its `/calendar` and forms.
 
 **Next steps**
 - Extract `@akshayanimateddsa/lab-native` once Vertical Slice 1 (Expo + Skia) is verified on device.
-- Shorten `eslint-suppressions.json` further: `visual-lab`'s views (23) are what is left.

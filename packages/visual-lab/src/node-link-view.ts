@@ -69,7 +69,7 @@ export class NodeLinkView {
   update(state: NodeLinkState = {}, { duration = 0 }: UpdateContext = {}): void {
     this.cancel();
     const nodes = new Map((state.nodes ?? []).map((node) => [String(node.id), node]));
-    const edges = drawnEdges(state.edges ?? []);
+    const edges = drawnEdges((state.edges ?? []).filter(({ from, to }) => nodes.has(String(from)) && nodes.has(String(to))));
     this.showNodes(nodes, duration);
     this.showEdges(edges, duration);
     const pointers = this.showPointers(normalizePointers(state.pointers).filter(({ at }) => nodes.has(String(at))), duration);
@@ -138,17 +138,14 @@ export class NodeLinkView {
   }
 
   private drawEdge(edge: DrawnEdge, nodes: Scene['nodes']): void {
-    const el = this.edges.elements.get(edge.id);
+    const el = this.edges.elements.get(edge.id) as SVGGElement;
     const [from, to] = [this.endAt(edge.from, nodes), this.endAt(edge.to, nodes)];
-    if (!el || !from || !to) return;
     const { bend, directed, labelAt, angle } = edge;
     placeEdge(el, edge.from === edge.to ? loopGeometry(from, angle ?? -90) : edgeGeometry(from, to, { bend, directed: !!directed, labelAt: labelAt ?? 0.5 }));
   }
 
-  private endAt(id: Id, nodes: Scene['nodes']): EdgeEnd | null {
-    const at = this.positions.get(String(id));
-    const node = nodes.get(String(id));
-    return at ? { at, extent: node ? extentOf(node, this.sizes) : { r: this.sizes.radius } } : null;
+  private endAt(id: Id, nodes: Scene['nodes']): EdgeEnd {
+    return { at: this.positions.get(String(id)) as Point, extent: extentOf(nodes.get(String(id)) as NodeSpec, this.sizes) };
   }
 
   /** Pointers glide from their previous node to the new one. */

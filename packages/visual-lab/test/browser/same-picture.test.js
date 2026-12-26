@@ -76,7 +76,8 @@ const STATES = {
   NodeLinkView: ({ chance, upTo, pick }) => {
     const ids = ['a', 'b', 'c', 'd'].filter(() => chance(0.75));
     const size = () => ({ ...(chance(0.3) && { w: 90 }), ...(chance(0.3) && { h: 30 }), ...(chance(0.3) && { r: 30 }) });
-    const edges = ids.flatMap((from) => ids.map((to) => ({ from, to }))).filter(() => chance(0.4))
+    const ends = ['a', 'b', 'c', 'd']; // some of them not drawn in this step
+    const edges = ends.flatMap((from) => ends.map((to) => ({ from, to }))).filter(() => chance(0.3))
       .map((edge) => ({ ...edge, directed: true, dashed: chance(0.3), ...(chance(0.5) && { label: 'leave' }), ...(chance(0.4) && { loop: true }) }));
     return {
       viewBox: [0, 0, 400, 240], edges,
