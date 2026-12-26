@@ -9,7 +9,7 @@
  * `.uf-label` title get the tick): without `fields`, a control counts as answered when it has a value
  * and passes the browser's own constraints.
  */
-import { checkField, type FormField } from './check.js';
+import { checkField, type FieldType, type FormField } from './check.js';
 import { el } from '../dom.js';
 
 /** What happened in a watched form. `commit` is a finished answer (the control's `change`). */
@@ -53,96 +53,134 @@ type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 /** One question as a `.uf-field` label: its title (with "(optional)" and the tick) and its control. */
 export function createField(field: FormField, value = ''): HTMLLabelElement {
-  const common = { name: field.name, required: field.required, placeholder: field.placeholder };
-  let control: Control;
-  if (field.type === 'select') {
-    control = el('select', { name: field.name, required: field.required },
-      el('option', { value: '' }, 'Choose…'),
-      ...(field.options ?? []).map((option) => el('option', { value: option.value }, option.label)));
-  } else if (field.type === 'textarea') {
-    control = el('textarea', { ...common, rows: 2, maxlength: field.max });
-  } else if (field.type === 'year') {
-    control = el('input', { ...common, type: 'number', inputmode: 'numeric', min: field.min, max: field.max });
-  } else {
-    const auto = { tel: 'tel', email: 'email', url: 'url' } as const;
-    control = el('input', {
-      ...common, type: field.type, maxlength: field.max,
-      autocomplete: field.type in auto ? auto[field.type as keyof typeof auto] : undefined,
-    });
-  }
+  const control = createControl(field);
   control.value = value;
-  const wide = field.wide ?? field.type === 'textarea';
-  return el('label', { class: `uf-field${wide ? ' uf-wide' : ''}`, 'data-field': field.name },
+  const isWide = field.wide ?? field.type === 'textarea';
+  return el('label', { class: `uf-field${isWide ? ' uf-wide' : ''}`, 'data-field': field.name },
     el('span', { class: 'uf-label' }, field.label, !field.required && ' ',
       !field.required && el('small', {}, '(optional)'),
-      el('span', { class: 'uf-tick', 'aria-hidden': 'true' }, '✓')),
+      createTick()),
     control);
+}
+
+const createTick = (): HTMLElement => el('span', { class: 'uf-tick', 'aria-hidden': 'true' }, '✓');
+
+/** What the browser may fill in by itself, by kind of field. */
+const AUTOCOMPLETE: Partial<Record<FieldType, string>> = { tel: 'tel', email: 'email', url: 'url' };
+
+function createControl(field: FormField): Control {
+  const { name, required, placeholder, type, min, max } = field;
+  if (type === 'select') {
+    const options = (field.options ?? []).map((option) => el('option', { value: option.value }, option.label));
+    return el('select', { name, required }, el('option', { value: '' }, 'Choose…'), ...options);
+  }
+  const common = { name, required, placeholder };
+  if (type === 'textarea') return el('textarea', { ...common, rows: 2, maxlength: max });
+  if (type === 'year') return el('input', { ...common, type: 'number', inputmode: 'numeric', min, max });
+  return el('input', { ...common, type, maxlength: max, autocomplete: AUTOCOMPLETE[type] });
 }
 
 /** The words a control shows for its value. */
 function shownText(control: Control): string {
-  return control instanceof HTMLSelectElement ? (control.value ? control.selectedOptions[0]?.text ?? '' : '') : control.value.trim();
+  if (!(control instanceof HTMLSelectElement)) return control.value.trim();
+  return control.value ? (control.selectedOptions[0]?.text ?? '') : '';
 }
 
 /** Watches a form: entrance, ticks, invalid marks, and an event for every focus, input and answer. */
 export function watchForm(form: HTMLFormElement, options: WatchOptions = {}): FormWatcher {
-  const byName = new Map((options.fields ?? []).map((field) => [field.name, field]));
-  const controls = (): Control[] => [...form.querySelectorAll<Control>('input[name], select[name], textarea[name]')]
-    .filter((control) => !(control instanceof HTMLInputElement && /^(hidden|radio|checkbox|submit|button)$/.test(control.type)))
-    .filter((control) => !options.fields || byName.has(control.name));
-  const names = controls().map((control) => control.name);
-  const wrap = (control: Element) => control.closest<HTMLElement>('.uf-field') ?? control.parentElement;
-  const find = (name: string) => controls().find((control) => control.name === name);
+  const watch = new FormWatch(form, options);
+  watch.start();
+  return {
+    names: watch.names,
+    answered: (name) => watch.isAnswered(name),
+    markInvalid: (name) => watch.markInvalid(name),
+    clear: () => watch.clear(),
+    destroy: () => watch.stop(),
+  };
+}
 
-  form.classList.add('uf-form', 'uf-live');
-  [...form.children].forEach((child, i) => { if (child instanceof HTMLElement) child.style.setProperty('--uf-i', String(i)); });
-  // A hand-written .uf-field gets the answered tick createField adds.
-  form.querySelectorAll('.uf-field > .uf-label').forEach((label) => {
-    if (!label.querySelector('.uf-tick')) label.append(el('span', { class: 'uf-tick', 'aria-hidden': 'true' }, '✓'));
-  });
+/** The control types that are not an answer to type or pick. */
+const NOT_WATCHED = /^(hidden|radio|checkbox|submit|button)$/;
 
-  const isAnswered = (control: Control): boolean => {
+/** The box around a control that carries its marks. */
+const boxOf = (control: Control): HTMLElement | null => control.closest<HTMLElement>('.uf-field') ?? control.parentElement;
+
+class FormWatch {
+  readonly names: readonly string[];
+  private readonly fields: ReadonlyMap<string, FormField> | null;
+  private readonly listeners: readonly [type: string, listener: (event: Event) => void][] = [
+    ['focusin', (event) => this.report('focus', event.target)],
+    ['input', (event) => this.report('input', event.target)],
+    ['change', (event) => this.report('commit', event.target)],
+  ];
+
+  constructor(private readonly form: HTMLFormElement, private readonly options: WatchOptions) {
+    this.fields = options.fields ? new Map(options.fields.map((field) => [field.name, field])) : null;
+    this.names = this.controls().map((control) => control.name);
+  }
+
+  start(): void {
+    this.form.classList.add('uf-form', 'uf-live');
+    [...this.form.children].forEach((child, i) => { if (child instanceof HTMLElement) child.style.setProperty('--uf-i', String(i)); });
+    // A hand-written .uf-field gets the answered tick createField adds.
+    for (const label of this.form.querySelectorAll('.uf-field > .uf-label')) if (!label.querySelector('.uf-tick')) label.append(createTick());
+    for (const [type, listener] of this.listeners) this.form.addEventListener(type, listener);
+    for (const control of this.controls()) if (control.value) this.showTick(control);
+  }
+
+  stop(): void {
+    for (const [type, listener] of this.listeners) this.form.removeEventListener(type, listener);
+  }
+
+  isAnswered(name: string): boolean {
+    const control = this.find(name);
+    return control ? this.holdsAnswer(control) : false;
+  }
+
+  markInvalid(name: string): void {
+    const control = this.find(name);
+    const box = control && boxOf(control);
+    if (!box) return;
+    box.classList.remove('is-invalid');
+    void box.offsetWidth; // restart the shake
+    box.classList.add('is-invalid');
+    control.focus();
+  }
+
+  clear(): void {
+    for (const box of this.form.querySelectorAll('.is-ok, .is-invalid')) box.classList.remove('is-ok', 'is-invalid');
+  }
+
+  /** The controls watched, in document order: a site may add or remove some while the form is open. */
+  private controls(): Control[] {
+    return [...this.form.querySelectorAll<Control>('input[name], select[name], textarea[name]')]
+      .filter((control) => !(control instanceof HTMLInputElement && NOT_WATCHED.test(control.type)))
+      .filter((control) => !this.fields || this.fields.has(control.name));
+  }
+
+  private find(name: string): Control | undefined {
+    return this.controls().find((control) => control.name === name);
+  }
+
+  private holdsAnswer(control: Control): boolean {
     const value = control.value.trim();
     if (!value) return false;
-    const field = byName.get(control.name);
+    const field = this.fields?.get(control.name);
     return field ? !checkField(field, value).error : control.checkValidity();
-  };
-  const report = (kind: FormEventKind, target: EventTarget | null) => {
-    if (!(target instanceof HTMLElement)) return;
-    const control = controls().find((c) => c === target);
-    if (!control) return;
-    const answered = isAnswered(control);
-    if (kind !== 'focus') {
-      wrap(control)?.classList.toggle('is-ok', answered);
-      wrap(control)?.classList.remove('is-invalid');
-    }
-    options.onEvent?.({ kind, name: control.name, index: names.indexOf(control.name), value: control.value, text: shownText(control), answered });
-  };
-  const onFocus = (event: Event) => { report('focus', event.target); };
-  const onInput = (event: Event) => { report('input', event.target); };
-  const onChange = (event: Event) => { report('commit', event.target); };
-  form.addEventListener('focusin', onFocus);
-  form.addEventListener('input', onInput);
-  form.addEventListener('change', onChange);
-  for (const control of controls()) if (control.value) wrap(control)?.classList.toggle('is-ok', isAnswered(control));
+  }
 
-  return {
-    names,
-    answered: (name) => { const control = find(name); return control ? isAnswered(control) : false; },
-    markInvalid(name) {
-      const control = find(name);
-      const box = control && wrap(control);
-      if (!control || !box) return;
-      box.classList.remove('is-invalid');
-      void box.offsetWidth; // restart the shake
-      box.classList.add('is-invalid');
-      control.focus();
-    },
-    clear() { form.querySelectorAll('.is-ok, .is-invalid').forEach((node) => { node.classList.remove('is-ok', 'is-invalid'); }); },
-    destroy() {
-      form.removeEventListener('focusin', onFocus);
-      form.removeEventListener('input', onInput);
-      form.removeEventListener('change', onChange);
-    },
-  };
+  private showTick(control: Control): void {
+    boxOf(control)?.classList.toggle('is-ok', this.holdsAnswer(control));
+  }
+
+  private report(kind: FormEventKind, target: EventTarget | null): void {
+    const control = this.controls().find((candidate) => candidate === target);
+    if (!control) return;
+    if (kind !== 'focus') {
+      this.showTick(control);
+      boxOf(control)?.classList.remove('is-invalid');
+    }
+    const { name, value } = control;
+    this.options.onEvent?.({ kind, name, index: this.names.indexOf(name), value, text: shownText(control), answered: this.holdsAnswer(control) });
+  }
 }
